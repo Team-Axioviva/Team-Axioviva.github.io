@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script>document.documentElement.classList.add('js');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>新闻 — Team Axioviva</title>
+  <meta name="description" content="Team Axioviva 新闻：Real-time-manim 与 Manteraction 的发布记录、团队动态与实验。">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon-16.png">
+  <link rel="icon" href="../assets/images/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/axioviva.css">
+  <script src="../assets/js/axioviva.js" defer></script>
+</head>
+<body class="page-news">
+  <a class="skip" href="#main">跳到主要内容</a>
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <header class="taskbar" data-taskbar>
+    <div class="taskbar-left">
+      <a class="brand" href="index.html" aria-label="Team Axioviva，首页">
+        <img class="brand-mark" src="../assets/images/axioviva-mark.png" alt="" width="34" height="30">
+        <img class="brand-word-img" src="../assets/images/axioviva-wordmark.png" alt="Axioviva" width="102" height="18">
+      </a>
+      <nav class="taskbar-nav" aria-label="主导航">
+        <a href="index.html#mission">使命</a>
+        <a href="index.html#real-time-manim">Real-time-manim</a>
+        <a href="index.html#manteraction">Manteraction</a>
+        <a href="news.html" aria-current="page">新闻</a>
+      </nav>
+    </div>
+    <div class="taskbar-right">
+      <div class="lang-switch" role="group" aria-label="语言">
+        <a href="../news.html" hreflang="en" lang="en">EN</a>
+        <span class="lang-current" aria-current="true">中文</span>
+      </div>
+      <a class="taskbar-cta" href="links.html">全部链接</a>
+    </div>
+  </header>
+  <nav class="taskbar-sub" aria-label="主导航，窄屏">
+    <a href="index.html">首页</a>
+    <a href="index.html#mission">使命</a>
+    <a href="index.html#real-time-manim">Real-time-manim</a>
+    <a href="index.html#manteraction">Manteraction</a>
+    <a href="news.html" aria-current="page">新闻</a>
+  </nav>
+
+  <main id="main">
+    <header class="masthead">
+      <div class="masthead-rule">
+        <div class="masthead-top">
+          <h1>新闻</h1>
+          <p class="masthead-meta">
+            <span>第 01 卷 · 第 04 期</span>
+            <span>2026 年 12 月</span>
+          </p>
+        </div>
+      </div>
+      <p class="masthead-note">占位文案——最终内容待定 · 报道以 Markdown 存放于 <code>news/zh-CN/</code></p>
+      <p class="masthead-lead">来自团队的记录：发布、方法与实验。每则报道是一个 Markdown 文件，页面在浏览器里读取并排版。</p>
+    </header>
+
+    <div class="newsroom" data-newsroom data-lang="zh-CN" data-base="../"
+         data-title-index="新闻 — Team Axioviva" data-title-brand="Team Axioviva">
+      <div data-news-index>
+        <div class="featured-slot" data-featured></div>
+
+        <section class="news-index" aria-labelledby="index-heading" data-reveal>
+          <div class="index-head">
+            <h2 class="index-title" id="index-heading">全部报道</h2>
+            <div class="filters" data-filters role="group" aria-label="筛选报道"></div>
+          </div>
+          <p class="index-count" data-count aria-live="polite"></p>
+          <ul class="index-list" data-news-list></ul>
+          <p class="news-empty" data-news-empty hidden>暂无报道。</p>
+          <noscript>
+            <p class="news-empty">报道以 Markdown 文件存放，可直接阅读：<a href="../news/zh-CN/story-01.md">story-01.md</a>、<a href="../news/zh-CN/story-02.md">story-02.md</a>、<a href="../news/zh-CN/story-03.md">story-03.md</a>、<a href="../news/zh-CN/story-04.md">story-04.md</a>。</p>
+          </noscript>
+          <div class="index-foot">
+            <span>占位文案 · Markdown 源文件在 <code>news/zh-CN/</code></span>
+            <a class="textlink" href="links.html">媒体与链接 <span class="arr" aria-hidden="true">&rarr;</span></a>
+          </div>
+        </section>
+      </div>
+
+      <article class="news-article" data-article-view hidden>
+        <a class="textlink backlink" href="news.html" data-news-back><span aria-hidden="true">&larr;</span> 返回全部报道</a>
+        <header class="article-head">
+          <p class="kicker" data-article-kicker></p>
+          <h1 class="article-title" data-article-title></h1>
+          <p class="article-meta" data-article-meta></p>
+        </header>
+        <div class="article-body" data-article-body></div>
+        <p class="article-foot"><a class="textlink" href="news.html" data-news-back><span aria-hidden="true">&larr;</span> 返回全部报道</a></p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <a class="brand brand--footer" href="index.html" aria-label="Team Axioviva，首页">
+        <img class="brand-mark" src="../assets/images/axioviva-mark.png" alt="" width="34" height="30">
+        <img class="brand-word-img" src="../assets/images/axioviva-wordmark.png" alt="Axioviva" width="102" height="18">
+      </a>
+      <p class="footer-line">Team Axioviva 是一支做实时数学动画工具的团队：从渲染引擎到交互层，自己写，也自己用。</p>
+    </div>
+    <nav class="footer-nav" aria-label="页脚">
+      <div class="footer-col">
+        <p class="footer-heading">产品</p>
+        <a href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/real_time_manim.html">Real-time-manim</a>
+        <a href="index.html#manteraction">Manteraction</a>
+        <a href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/gallary.html">Gallary</a>
+        <a href="https://team-axioviva.github.io/real-time-manim_website/pages/zh_CN/wiki.html">Wiki</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">团队</p>
+        <a href="index.html#mission">使命</a>
+        <a href="news.html">新闻</a>
+        <a href="links.html">链接</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">源码</p>
+        <a href="https://github.com/Team-Axioviva">GitHub</a>
+        <a href="https://github.com/Team-Axioviva/real-time-manim">real-time-manim</a>
+        <a href="https://pypi.org/project/real-time-manim/">PyPI</a>
+      </div>
+    </nav>
+    <div class="footer-bottom">
+      <span>版权所有 © 2026 Team Axioviva</span>
+      <span class="footer-note">占位文案</span>
+      <a class="footer-top-link" href="#main">返回顶部 &uarr;</a>
+    </div>
+  </footer>
+</body>
+</html>

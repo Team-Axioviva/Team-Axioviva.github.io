@@ -558,43 +558,407 @@
   }
 
   /* ---------------------------------------------------------------------
-     News filters.
+     Markdown: the subset the newsroom files use. Escapes first, then marks
+     up, so a story can never inject HTML into the page.
      --------------------------------------------------------------------- */
-  function newsFilter() {
-    var buttons = document.querySelectorAll('[data-filter]');
-    var rows = document.querySelectorAll('.index-row[data-cat]');
-    var count = document.querySelector('[data-count]');
-    if (!buttons.length || !rows.length) return;
+  function mdEscape(text) {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-    function apply(filter) {
-      var shown = 0;
-      Array.prototype.forEach.call(rows, function (row) {
-        var match = filter === 'all' || row.getAttribute('data-cat') === filter;
-        row.classList.toggle('is-hidden', !match);
-        if (match) {
-          shown++;
-          if (!reduce) {
-            row.style.animation = 'none';
-            void row.offsetWidth;
-            row.style.animation = 'fade-up .55s cubic-bezier(.22,1,.36,1) both';
-          }
-        }
-      });
-      if (count) {
-        count.textContent = shown + ' of ' + rows.length + ' entries';
-      }
+  function mdInline(text) {
+    var codes = [];
+    var s = mdEscape(text);
+    s = s.replace(/`([^`]+)`/g, function (m, code) {
+      codes.push(code);
+      return '\u0000' + (codes.length - 1) + '\u0000';
+    });
+    s = s.replace(/!\[([^\]]*)\]\(\s*([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\s*\)/g, function (m, alt, src, title) {
+      return '<img src="' + src + '" alt="' + alt + '"' + (title ? ' title="' + title + '"' : '') + ' loading="lazy">';
+    });
+    s = s.replace(/\[([^\]]+)\]\(\s*([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\s*\)/g, function (m, label, href, title) {
+      var external = /^https?:/i.test(href);
+      return '<a href="' + href + '"' + (external ? ' target="_blank" rel="noopener"' : '') +
+        (title ? ' title="' + title + '"' : '') + '>' + label + '</a>';
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/(^|[\s(])_([^_\n]+)_/g, '$1<em>$2</em>');
+    s = s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return '<code>' + codes[+i] + '</code>'; });
+    return s;
+  }
+
+  function mdSplitRow(line) {
+    return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (cell) {
+      return cell.trim();
+    });
+  }
+
+  function mdToHtml(source) {
+    var lines = String(source).replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '').split('\n');
+    var out = [];
+    var i = 0;
+
+    function blank(line) { return !line || !line.trim(); }
+    function startsBlock(line) {
+      return /^(#{1,4}\s|```|>\s?)/.test(line) ||
+        /^\s*([-*+]|\d+\.)\s+/.test(line) ||
+        /^\s*([-*_])\1{2,}\s*$/.test(line) ||
+        /^\s*\|/.test(line);
     }
 
-    Array.prototype.forEach.call(buttons, function (btn) {
-      btn.addEventListener('click', function () {
-        Array.prototype.forEach.call(buttons, function (other) {
-          other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+    while (i < lines.length) {
+      var line = lines[i];
+
+      if (blank(line)) { i++; continue; }
+
+      var fence = line.match(/^```\s*([\w+-]*)\s*$/);
+      if (fence) {
+        var buf = [];
+        i++;
+        while (i < lines.length && !/^```/.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++;
+        out.push('<pre><code' + (fence[1] ? ' class="language-' + fence[1] + '"' : '') + '>' +
+          mdEscape(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+
+      var heading = line.match(/^(#{1,4})\s+(.*)$/);
+      if (heading) {
+        var level = heading[1].length;
+        out.push('<h' + level + '>' + mdInline(heading[2].trim()) + '</h' + level + '>');
+        i++;
+        continue;
+      }
+
+      if (/^\s*([-*_])\1{2,}\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
+
+      if (/^>\s?/.test(line)) {
+        var quote = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) {
+          quote.push(lines[i].replace(/^>\s?/, ''));
+          i++;
+        }
+        out.push('<blockquote>' + mdToHtml(quote.join('\n')) + '</blockquote>');
+        continue;
+      }
+
+      if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1])) {
+        var head = mdSplitRow(line);
+        var rows = [];
+        i += 2;
+        while (i < lines.length && /^\s*\|/.test(lines[i])) { rows.push(mdSplitRow(lines[i])); i++; }
+        out.push('<table><thead><tr>' + head.map(function (cell) {
+          return '<th>' + mdInline(cell) + '</th>';
+        }).join('') + '</tr></thead><tbody>' + rows.map(function (row) {
+          return '<tr>' + row.map(function (cell) { return '<td>' + mdInline(cell) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</tbody></table>');
+        continue;
+      }
+
+      var item = line.match(/^\s*([-*+]|\d+\.)\s+/);
+      if (item) {
+        var ordered = /\d/.test(item[1]);
+        var items = [];
+        while (i < lines.length) {
+          var next = lines[i].match(/^\s*([-*+]|\d+\.)\s+(.*)$/);
+          if (!next) {
+            if (!blank(lines[i]) && items.length) { items[items.length - 1] += ' ' + lines[i].trim(); i++; continue; }
+            break;
+          }
+          items.push(next[2]);
+          i++;
+        }
+        var tag = ordered ? 'ol' : 'ul';
+        out.push('<' + tag + '>' + items.map(function (text) {
+          return '<li>' + mdInline(text) + '</li>';
+        }).join('') + '</' + tag + '>');
+        continue;
+      }
+
+      var para = [];
+      while (i < lines.length && !blank(lines[i]) && !startsBlock(lines[i])) {
+        para.push(lines[i].trim());
+        i++;
+      }
+      out.push('<p>' + mdInline(para.join(' ')) + '</p>');
+    }
+
+    return out.join('\n');
+  }
+
+  /* ---------------------------------------------------------------------
+     Newsroom: news/manifest.json drives the index, the featured slot and the
+     reader. Files themselves are plain Markdown in news/<lang>/.
+     --------------------------------------------------------------------- */
+  var NEWS_TEXT = {
+    en: {
+      all: 'All',
+      count: function (shown, total) { return shown + ' of ' + total + ' entries'; },
+      empty: 'No stories yet.',
+      missing: 'This story could not be loaded.',
+      loading: 'Loading story…',
+      featured: 'Featured'
+    },
+    zh: {
+      all: '全部',
+      count: function (shown, total) { return shown + ' / ' + total + ' 篇报道'; },
+      empty: '暂无报道。',
+      missing: '正文加载失败。',
+      loading: '正在加载…',
+      featured: '精选'
+    }
+  };
+
+  function newsLang(host) {
+    var raw = (host.getAttribute('data-lang') || 'en').toLowerCase();
+    return raw.indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+
+  function newsDate(iso, lang) {
+    var parts = iso.split('-');
+    if (lang === 'zh') return parts[0] + '.' + parts[1] + '.' + parts[2];
+    var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December'];
+    return months[(+parts[1]) - 1] + ' ' + (+parts[2]) + ', ' + parts[0];
+  }
+
+  function newsShortDate(iso, lang) {
+    var parts = iso.split('-');
+    if (lang === 'zh') return parts[0] + '.' + parts[1] + '.' + parts[2];
+    return parts[1] + '.' + parts[2] + '.' + parts[0];
+  }
+
+  function newsroom() {
+    var host = document.querySelector('[data-newsroom]');
+    if (!host) return;
+
+    var lang = newsLang(host);
+    var base = host.getAttribute('data-base') || '';
+    var text = NEWS_TEXT[lang];
+    var indexView = host.querySelector('[data-news-index]');
+    var articleView = host.querySelector('[data-article-view]');
+    var featuredSlot = host.querySelector('[data-featured]');
+    var listEl = host.querySelector('[data-news-list]');
+    var filtersEl = host.querySelector('[data-filters]');
+    var countEl = host.querySelector('[data-count]');
+    var emptyEl = host.querySelector('[data-news-empty]');
+    var articleBody = host.querySelector('[data-article-body]');
+    var articleTitle = host.querySelector('[data-article-title]');
+    var articleKicker = host.querySelector('[data-article-kicker]');
+    var articleMeta = host.querySelector('[data-article-meta]');
+    var cache = {};
+    var posts = [];
+    var filter = 'all';
+    var current = null;
+
+    function bySlug(slug) {
+      for (var i = 0; i < posts.length; i++) if (posts[i].slug === slug) return posts[i];
+      return null;
+    }
+
+    function renderFilters() {
+      if (!filtersEl) return;
+      var seen = {};
+      var cats = [];
+      posts.forEach(function (post) {
+        if (seen[post.category]) return;
+        seen[post.category] = true;
+        cats.push({ id: post.category, label: post.categoryLabel });
+      });
+      var html = '<button class="chip" type="button" data-filter="all" aria-pressed="true">' + text.all + '</button>';
+      cats.forEach(function (cat) {
+        html += '<button class="chip" type="button" data-filter="' + cat.id + '" aria-pressed="false">' + cat.label + '</button>';
+      });
+      filtersEl.innerHTML = html;
+      Array.prototype.forEach.call(filtersEl.querySelectorAll('[data-filter]'), function (button) {
+        button.addEventListener('click', function () {
+          filter = button.getAttribute('data-filter');
+          Array.prototype.forEach.call(filtersEl.querySelectorAll('[data-filter]'), function (other) {
+            other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+          });
+          renderList();
         });
-        apply(btn.getAttribute('data-filter'));
+      });
+    }
+
+    function renderFeatured() {
+      if (!featuredSlot) return;
+      var featured = null;
+      posts.forEach(function (post) { if (!featured && post.featured) featured = post; });
+      if (!featured) featured = posts[0];
+      if (!featured) { featuredSlot.innerHTML = ''; return; }
+      featuredSlot.innerHTML =
+        '<a class="featured" href="?post=' + encodeURIComponent(featured.slug) + '" data-post="' + featured.slug + '">' +
+          '<div class="featured-art" aria-hidden="true">' +
+            '<span class="featured-tag">' + text.featured + ' · ' + featured.categoryLabel + '</span>' +
+            '<img src="' + base + 'assets/images/axioviva-mark-white.png" alt="">' +
+          '</div>' +
+          '<div class="featured-copy">' +
+            '<p class="kicker">' + featured.categoryLabel + ' · ' + newsDate(featured.date, lang) + '</p>' +
+            '<h2 class="featured-title">' + mdEscape(featured.title) + '</h2>' +
+            '<p class="featured-excerpt">' + mdEscape(featured.excerpt) + '</p>' +
+            '<p class="byline">Team Axioviva · ' + featured.reading + '</p>' +
+          '</div>' +
+        '</a>';
+      featuredSlot.querySelector('a').addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+        event.preventDefault();
+        openPost(featured.slug, true);
+      });
+    }
+
+    function renderList() {
+      if (!listEl) return;
+      var shown = 0;
+      var html = '';
+      posts.forEach(function (post) {
+        var match = filter === 'all' || post.category === filter;
+        if (match) shown++;
+        html += '<li class="index-row" data-cat="' + post.category + '" data-post="' + post.slug + '"' +
+          (match ? '' : ' hidden') + '>' +
+          '<time class="index-date" datetime="' + post.date + '">' + newsShortDate(post.date, lang) + '</time>' +
+          '<span class="index-cat">' + post.categoryLabel + '</span>' +
+          '<div class="index-body">' +
+            '<h3 class="index-headline"><a href="?post=' + encodeURIComponent(post.slug) + '">' + mdEscape(post.title) + '</a></h3>' +
+            '<p class="index-excerpt">' + mdEscape(post.excerpt) + '</p>' +
+          '</div>' +
+        '</li>';
+      });
+      listEl.innerHTML = html;
+      if (countEl) countEl.textContent = text.count(shown, posts.length);
+      if (emptyEl) emptyEl.hidden = posts.length > 0;
+
+      Array.prototype.forEach.call(listEl.querySelectorAll('.index-row'), function (row) {
+        row.addEventListener('click', function (event) {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+          event.preventDefault();
+          openPost(row.getAttribute('data-post'), true);
+        });
+      });
+    }
+
+    function showIndex() {
+      current = null;
+      if (indexView) indexView.hidden = false;
+      if (articleView) articleView.hidden = true;
+      document.body.classList.remove('is-reading');
+      document.title = host.getAttribute('data-title-index') || document.title;
+    }
+
+    function openPost(slug, push) {
+      var post = bySlug(slug);
+      if (!post || !articleView || !articleBody) return;
+      current = slug;
+
+      if (indexView) indexView.hidden = true;
+      articleView.hidden = false;
+      document.body.classList.add('is-reading');
+      if (articleKicker) articleKicker.textContent = post.categoryLabel + ' · ' + newsDate(post.date, lang);
+      if (articleTitle) articleTitle.textContent = post.title;
+      if (articleMeta) articleMeta.textContent = 'Team Axioviva · ' + post.reading;
+      if (articleBody) articleBody.innerHTML = '<p class="news-loading">' + text.loading + '</p>';
+      document.title = post.title + ' — ' + (host.getAttribute('data-title-brand') || 'Team Axioviva');
+      window.scrollTo(0, 0);
+      if (push) {
+        try { history.pushState({ post: slug }, '', '?post=' + encodeURIComponent(slug)); } catch (e) { /* file:// */ }
+      }
+
+      function paint(markdown) {
+        if (current !== slug) return;
+        var html = mdToHtml(markdown);
+        var probe = document.createElement('div');
+        probe.innerHTML = html;
+        var firstHeading = probe.firstElementChild;
+        if (firstHeading && firstHeading.tagName === 'H1') probe.removeChild(firstHeading);
+        articleBody.innerHTML = probe.innerHTML;
+        if (articleTitle) { articleTitle.setAttribute('tabindex', '-1'); articleTitle.focus({ preventScroll: true }); }
+      }
+
+      if (cache[post.file]) { paint(cache[post.file]); return; }
+      fetch(base + 'news/' + post.file, { cache: 'no-cache' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.text();
+        })
+        .then(function (markdown) { cache[post.file] = markdown; paint(markdown); })
+        .catch(function () {
+          if (current === slug && articleBody) articleBody.innerHTML = '<p class="news-loading">' + text.missing + '</p>';
+        });
+    }
+
+    function closePost(push) {
+      showIndex();
+      if (push) {
+        try { history.pushState({}, '', location.pathname); } catch (e) { /* ignore */ }
+      }
+      window.scrollTo(0, 0);
+    }
+
+    Array.prototype.forEach.call(host.querySelectorAll('[data-news-back]'), function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+        event.preventDefault();
+        closePost(true);
       });
     });
 
-    apply('all');
+    window.addEventListener('popstate', function () {
+      var slug = new URLSearchParams(location.search).get('post');
+      if (slug) openPost(slug, false); else closePost(false);
+    });
+
+    fetch(base + 'news/manifest.json', { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      })
+      .then(function (manifest) {
+        posts = (manifest.posts || []).filter(function (post) {
+          return (post.lang || 'en').toLowerCase().indexOf(lang) === 0 ||
+            (lang === 'en' && !post.lang);
+        }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+        renderFeatured();
+        renderFilters();
+        renderList();
+        var requested = new URLSearchParams(location.search).get('post');
+        if (requested) openPost(requested, false);
+      })
+      .catch(function () {
+        if (emptyEl) {
+          emptyEl.hidden = false;
+          emptyEl.textContent = text.empty;
+        }
+      });
+  }
+
+  function newsTeaser() {
+    var list = document.querySelector('[data-news-teaser]');
+    if (!list) return;
+    var lang = newsLang(list);
+    var base = list.getAttribute('data-base') || '';
+    fetch(base + 'news/manifest.json', { cache: 'no-cache' })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (manifest) {
+        if (!manifest) return;
+        var posts = (manifest.posts || []).filter(function (post) {
+          return (post.lang || 'en').toLowerCase().indexOf(lang) === 0 ||
+            (lang === 'en' && !post.lang);
+        }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 3);
+        if (!posts.length) return;
+        list.innerHTML = posts.map(function (post) {
+          return '<li><a class="news-row" href="news.html?post=' + encodeURIComponent(post.slug) + '">' +
+            '<time class="news-date" datetime="' + post.date + '">' + newsShortDate(post.date, lang) + '</time>' +
+            '<span class="news-cat">' + post.categoryLabel + '</span>' +
+            '<span class="news-title">' + mdEscape(post.title) + '</span>' +
+            '<span class="news-arrow" aria-hidden="true">&rarr;</span>' +
+          '</a></li>';
+        }).join('');
+      })
+      .catch(function () { /* keep the static rows */ });
   }
 
   /* --------------------------------------------------------------------- */
@@ -609,7 +973,8 @@
     rtmStage();
     manteractionStage();
     rowSpotlight();
-    newsFilter();
+    newsroom();
+    newsTeaser();
   }
 
   if (document.readyState === 'loading') {

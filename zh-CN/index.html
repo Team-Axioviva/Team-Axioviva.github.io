@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script>document.documentElement.classList.add('js');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Team Axioviva — 实时数学动画工具</title>
+  <meta name="description" content="Team Axioviva 做实时数学动画工具：Real-time-manim 把 Manim 场景直接渲染到屏幕，Manteraction 让画面可以被操作。">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon-16.png">
+  <link rel="icon" href="../assets/images/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/axioviva.css">
+  <script src="../assets/js/axioviva.js" defer></script>
+</head>
+<body class="page-home">
+  <a class="skip" href="#main">跳到主要内容</a>
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <header class="taskbar" data-taskbar>
+    <div class="taskbar-left">
+      <a class="brand" href="index.html" aria-label="Team Axioviva，首页">
+        <img class="brand-mark" src="../assets/images/axioviva-mark.png" alt="" width="34" height="30">
+        <img class="brand-word-img" src="../assets/images/axioviva-wordmark.png" alt="Axioviva" width="102" height="18">
+      </a>
+      <nav class="taskbar-nav" aria-label="主导航">
+        <a href="#mission">使命</a>
+        <a href="#real-time-manim">Real-time-manim</a>
+        <a href="#manteraction">Manteraction</a>
+        <a href="news.html">新闻</a>
+      </nav>
+    </div>
+    <div class="taskbar-right">
+      <div class="lang-switch" role="group" aria-label="语言">
+        <a href="../index.html" hreflang="en" lang="en">EN</a>
+        <span class="lang-current" aria-current="true">中文</span>
+      </div>
+      <a class="taskbar-cta" href="links.html">全部链接</a>
+    </div>
+  </header>
+  <nav class="taskbar-sub" aria-label="主导航，窄屏">
+    <a href="#mission">使命</a>
+    <a href="#real-time-manim">Real-time-manim</a>
+    <a href="#manteraction">Manteraction</a>
+    <a href="news.html">新闻</a>
+  </nav>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas class="hero-field" id="hero-field" aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <p class="hero-eyebrow fade" style="--d:.08s">为数学动画打造的实时工具</p>
+        <h1 class="hero-title" id="hero-title">
+          <span class="mask"><span class="line line-team" style="--d:.16s">Team</span></span>
+          <span class="mask"><span class="line line-name" style="--d:.28s">Axioviva</span></span>
+        </h1>
+        <p class="hero-sub fade" style="--d:.62s">我们为数学动画搭建工具：一个把场景直接渲染到屏幕上的实时引擎，以及一层让画面可以被操作、被回应的交互系统。</p>
+        <div class="hero-actions fade" style="--d:.74s">
+          <a class="btn btn-primary" href="#real-time-manim">了解 Real-time-manim <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-ghost" href="#mission">我们的使命</a>
+        </div>
+      </div>
+
+      <div class="hero-foot fade" style="--d:.92s">
+        <a class="scroll-cue" href="#mission" aria-label="向下滚动到我们的使命">
+          <span class="scroll-line" aria-hidden="true"></span>
+          <span class="scroll-label">向下</span>
+        </a>
+        <p class="hero-meta">实时 · 交互 · 2026</p>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span class="ticker-group">
+          <b>Real-time-manim</b><i></i><b>Manteraction</b><i></i><b>Vulkan</b><i></i><b>Manim</b><i></i><b>60 fps</b><i></i><b>Python · C · Vulkan</b><i></i>
+        </span>
+        <span class="ticker-group">
+          <b>Real-time-manim</b><i></i><b>Manteraction</b><i></i><b>Vulkan</b><i></i><b>Manim</b><i></i><b>60 fps</b><i></i><b>Python · C · Vulkan</b><i></i>
+        </span>
+      </div>
+    </div>
+
+    <section class="section mission" id="mission" aria-labelledby="mission-heading">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow"><span class="eyebrow-num">01</span> 关于</p>
+        <h2 class="section-title" id="mission-heading">我们的使命</h2>
+        <div class="section-lead">
+          <p>我们做工具，也做方法：让数学的表达从静态图稿，变成可以运行、可以触摸的过程。</p>
+        </div>
+      </div>
+
+      <div class="mission-body">
+        <p class="statement" data-reveal>数学动画的价值不在最后一帧，而在观众看见推理如何发生的那一刻。我们把渲染、交互与叙事放进同一个系统，让这个过程可以被实时地演示、检查与修改。</p>
+
+        <dl class="stats" data-reveal>
+          <div class="stat">
+            <dt class="stat-value"><span class="stat-num">60</span><span class="stat-unit">帧 / 秒</span></dt>
+            <dd>实时渲染的帧率目标：场景在播放时被绘制，而不是先导出、再观看。</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat-value"><span class="stat-num">351</span><span class="stat-unit">场景</span></dt>
+            <dd>示例场景，覆盖从基础几何到三维投影的常见表达。</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat-value"><span class="stat-num">3</span><span class="stat-unit">层</span></dt>
+            <dd>创作、桥接、渲染各司其职，对外只暴露一套接口。</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section product product--rtm" id="real-time-manim" aria-labelledby="rtm-heading">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow"><span class="eyebrow-num">02</span> 产品</p>
+        <h2 class="section-title" id="rtm-heading">Real-time-manim</h2>
+        <div class="section-lead">
+          <p>把 Manim 的场景直接送进实时渲染管线：写下的对象与动画，在运行时即刻可见。</p>
+        </div>
+      </div>
+
+      <div class="product-body">
+        <div class="product-copy" data-reveal>
+          <p>创作者只描述想要什么——一个对象、一次变换、一段时间线；引擎负责把它们变成每一帧。</p>
+          <p>Python 负责表达，C 负责桥接，Vulkan 负责绘制。三层之间只通过一套接口通信，因此场景代码不因后端变化而改写。</p>
+          <a class="textlink" href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/real_time_manim.html">打开 Real-time-manim 站点 <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <figure class="stage stage--dark" data-reveal>
+          <canvas class="stage-canvas" id="rtm-demo" aria-hidden="true"></canvas>
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="stage-hud">
+            <span class="hud-live"><i aria-hidden="true"></i>实时</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span class="hud-fps"><b id="rtm-fps">60</b> fps</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span class="hud-tag">Vulkan</span>
+          </div>
+          <figcaption class="stage-caption">
+            <span class="stage-kicker">场景 014</span>
+            <span class="stage-note">播放时绘制的实时画面。</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <ol class="feature-grid" data-reveal>
+        <li class="feature">
+          <span class="feature-index">01</span>
+          <h3 class="feature-title">创作</h3>
+          <p>用熟悉的 Manim 语法描述场景：对象、变换、时间线。</p>
+        </li>
+        <li class="feature">
+          <span class="feature-index">02</span>
+          <h3 class="feature-title">桥接</h3>
+          <p>C 层管理句柄、缓冲区与帧调度，把 Python 的意图翻译成绘制调用。</p>
+        </li>
+        <li class="feature">
+          <span class="feature-index">03</span>
+          <h3 class="feature-title">渲染</h3>
+          <p>Vulkan 后端在运行时绘制每一帧；同一份场景也可以导出为视频。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section product product--manteraction" id="manteraction" aria-labelledby="manteraction-heading">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow"><span class="eyebrow-num">03</span> 产品</p>
+        <h2 class="section-title" id="manteraction-heading">Manteraction</h2>
+        <div class="section-lead">
+          <p>另一半问题：画面不只是播放，还能被操作。</p>
+        </div>
+      </div>
+
+      <div class="product-body product-body--reverse">
+        <figure class="stage stage--light" data-reveal>
+          <canvas class="stage-canvas" id="manteraction-demo" aria-hidden="true"></canvas>
+          <div class="stage-hud stage-hud--ink">
+            <span class="hud-live"><i aria-hidden="true"></i>可交互</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span class="hud-tag">拖动试试</span>
+          </div>
+          <figcaption class="stage-caption stage-caption--ink">
+            <span class="stage-kicker">活的一帧</span>
+            <span class="stage-note">每个点都会回应指针。</span>
+          </figcaption>
+        </figure>
+
+        <div class="product-copy" data-reveal>
+          <p>在实时渲染的基础上，对象可以直接响应指针、拖拽与参数变化，动画因此成为可探索的模型，而不是固定的录像。</p>
+          <p>这一层把交互事件接回场景图：一次拖动改变的是变量，屏幕上的结果随变量即时重算。</p>
+          <a class="textlink" href="news.html">阅读笔记 <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section news-teaser" aria-labelledby="news-heading">
+      <div class="section-head section-head--tight" data-reveal>
+        <p class="eyebrow"><span class="eyebrow-num">04</span> 新闻编辑部</p>
+        <h2 class="section-title" id="news-heading">新闻</h2>
+        <div class="section-lead">
+          <p>来自团队与项目的记录：发布、方法，以及正在做的实验。</p>
+        </div>
+      </div>
+
+      <ul class="news-list" data-news-teaser data-lang="zh-CN" data-base="../" data-reveal>
+        <li>
+          <a class="news-row" href="news.html?post=story-01">
+            <time class="news-date" datetime="2026-12-01">2026.12.01</time>
+            <span class="news-cat">产品</span>
+            <span class="news-title">占位报道之一：标题待定</span>
+            <span class="news-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </li>
+        <li>
+          <a class="news-row" href="news.html?post=story-02">
+            <time class="news-date" datetime="2026-11-26">2026.11.26</time>
+            <span class="news-cat">产品</span>
+            <span class="news-title">占位报道之二：标题待定</span>
+            <span class="news-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </li>
+        <li>
+          <a class="news-row" href="news.html?post=story-03">
+            <time class="news-date" datetime="2026-11-08">2026.11.08</time>
+            <span class="news-cat">团队</span>
+            <span class="news-title">占位报道之三：标题待定</span>
+            <span class="news-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </li>
+      </ul>
+
+      <a class="textlink textlink--wide" href="news.html">全部新闻 <span class="arr" aria-hidden="true">&rarr;</span></a>
+    </section>
+
+    <section class="links-band" aria-labelledby="links-heading">
+      <div class="links-band-inner" data-reveal>
+        <p class="eyebrow eyebrow--light">目录</p>
+        <h2 class="links-band-title" id="links-heading">一处收录我们的<br>全部作品。</h2>
+        <p class="links-band-copy">产品站点、图库、手册与源码，都从这里进入。</p>
+        <a class="btn btn-invert" href="links.html">全部链接 <span class="arr" aria-hidden="true">&rarr;</span></a>
+      </div>
+      <img class="links-band-mark" src="../assets/images/axioviva-mark-white.png" alt="" aria-hidden="true">
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <a class="brand brand--footer" href="index.html" aria-label="Team Axioviva，首页">
+        <img class="brand-mark" src="../assets/images/axioviva-mark.png" alt="" width="34" height="30">
+        <img class="brand-word-img" src="../assets/images/axioviva-wordmark.png" alt="Axioviva" width="102" height="18">
+      </a>
+      <p class="footer-line">Team Axioviva 是一支做实时数学动画工具的团队：从渲染引擎到交互层，自己写，也自己用。</p>
+    </div>
+    <nav class="footer-nav" aria-label="页脚">
+      <div class="footer-col">
+        <p class="footer-heading">产品</p>
+        <a href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/real_time_manim.html">Real-time-manim</a>
+        <a href="#manteraction">Manteraction</a>
+        <a href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/gallary.html">Gallary</a>
+        <a href="https://team-axioviva.github.io/real-time-manim_website/pages/zh_CN/wiki.html">Wiki</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">团队</p>
+        <a href="#mission">使命</a>
+        <a href="news.html">新闻</a>
+        <a href="links.html">链接</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">源码</p>
+        <a href="https://github.com/Team-Axioviva">GitHub</a>
+        <a href="https://github.com/Team-Axioviva/real-time-manim">real-time-manim</a>
+        <a href="https://pypi.org/project/real-time-manim/">PyPI</a>
+      </div>
+    </nav>
+    <div class="footer-bottom">
+      <span>版权所有 © 2026 Team Axioviva</span>
+      <span class="footer-note">占位文案</span>
+      <a class="footer-top-link" href="#main">返回顶部 &uarr;</a>
+    </div>
+  </footer>
+</body>
+</html>

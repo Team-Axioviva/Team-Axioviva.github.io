@@ -31,7 +31,13 @@
         <a href="news.html" aria-current="page">News</a>
       </nav>
     </div>
-    <a class="taskbar-cta" href="links.html">All links</a>
+    <div class="taskbar-right">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <span class="lang-current" aria-current="true">EN</span>
+        <a href="zh-CN/news.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+      </div>
+      <a class="taskbar-cta" href="links.html">All links</a>
+    </div>
   </header>
   <nav class="taskbar-sub" aria-label="Primary, compact">
     <a href="index.html">Home</a>
@@ -52,107 +58,44 @@
           </p>
         </div>
       </div>
-      <p class="masthead-note">Placeholder copy — final text pending</p>
+      <p class="masthead-note">Placeholder copy — final text pending · Stories are plain Markdown in <code>news/en/</code></p>
       <p class="masthead-lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>
     </header>
 
-    <article class="featured" data-reveal>
-      <div class="featured-art" aria-hidden="true">
-        <span class="featured-tag">Featured · Product</span>
-        <img src="assets/images/axioviva-mark-white.png" alt="">
-      </div>
-      <div class="featured-copy">
-        <p class="kicker">Product · December 1, 2026</p>
-        <h2 class="featured-title">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium.</h2>
-        <p class="featured-excerpt">Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
-        <p class="byline">By Team Axioviva · 6 min read</p>
-      </div>
-    </article>
+    <div class="newsroom" data-newsroom data-lang="en" data-base=""
+         data-title-index="News — Team Axioviva" data-title-brand="Team Axioviva">
+      <div data-news-index>
+        <div class="featured-slot" data-featured></div>
 
-    <section class="news-index" aria-labelledby="index-heading">
-      <div class="index-head">
-        <h2 class="index-title" id="index-heading">All stories</h2>
-        <div class="filters" role="group" aria-label="Filter stories">
-          <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
-          <button class="chip" type="button" data-filter="product" aria-pressed="false">Product</button>
-          <button class="chip" type="button" data-filter="team" aria-pressed="false">Team</button>
-          <button class="chip" type="button" data-filter="research" aria-pressed="false">Research</button>
-        </div>
+        <section class="news-index" aria-labelledby="index-heading" data-reveal>
+          <div class="index-head">
+            <h2 class="index-title" id="index-heading">All stories</h2>
+            <div class="filters" data-filters role="group" aria-label="Filter stories"></div>
+          </div>
+          <p class="index-count" data-count aria-live="polite"></p>
+          <ul class="index-list" data-news-list></ul>
+          <p class="news-empty" data-news-empty hidden>No stories yet.</p>
+          <noscript>
+            <p class="news-empty">Stories are plain Markdown files — read them directly: <a href="news/en/story-01.md">story-01.md</a>, <a href="news/en/story-02.md">story-02.md</a>, <a href="news/en/story-03.md">story-03.md</a>, <a href="news/en/story-04.md">story-04.md</a>.</p>
+          </noscript>
+          <div class="index-foot">
+            <span>Placeholder copy · Markdown source in <code>news/en/</code></span>
+            <a class="textlink" href="links.html">Press &amp; links <span class="arr" aria-hidden="true">&rarr;</span></a>
+          </div>
+        </section>
       </div>
-      <p class="index-count" data-count aria-live="polite">8 of 8 entries</p>
 
-      <ul class="index-list">
-        <li class="index-row" data-cat="product">
-          <time class="index-date" datetime="2026-11-26">11.26.2026</time>
-          <span class="index-cat">Product</span>
-          <div class="index-body">
-            <h3 class="index-headline">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.</h3>
-            <p class="index-excerpt">Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-          </div>
-        </li>
-        <li class="index-row" data-cat="team">
-          <time class="index-date" datetime="2026-11-18">11.18.2026</time>
-          <span class="index-cat">Team</span>
-          <div class="index-body">
-            <h3 class="index-headline">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.</h3>
-            <p class="index-excerpt">Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-          </div>
-        </li>
-        <li class="index-row" data-cat="research">
-          <time class="index-date" datetime="2026-11-08">11.08.2026</time>
-          <span class="index-cat">Research</span>
-          <div class="index-body">
-            <h3 class="index-headline">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium.</h3>
-            <p class="index-excerpt">Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.</p>
-          </div>
-        </li>
-        <li class="index-row" data-cat="product">
-          <time class="index-date" datetime="2026-10-27">10.27.2026</time>
-          <span class="index-cat">Product</span>
-          <div class="index-body">
-            <h3 class="index-headline">At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.</h3>
-            <p class="index-excerpt">Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi.</p>
-          </div>
-        </li>
-        <li class="index-row" data-cat="team">
-          <time class="index-date" datetime="2026-10-19">10.19.2026</time>
-          <span class="index-cat">Team</span>
-          <div class="index-body">
-            <h3 class="index-headline">Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus.</h3>
-            <p class="index-excerpt">Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias.</p>
-          </div>
-        </li>
-        <li class="index-row" data-cat="research">
-          <time class="index-date" datetime="2026-10-02">10.02.2026</time>
-          <span class="index-cat">Research</span>
-          <div class="index-body">
-            <h3 class="index-headline">Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam.</h3>
-            <p class="index-excerpt">At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti.</p>
-          </div>
-        </li>
-        <li class="index-row" data-cat="product">
-          <time class="index-date" datetime="2026-09-24">09.24.2026</time>
-          <span class="index-cat">Product</span>
-          <div class="index-body">
-            <h3 class="index-headline">Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.</h3>
-            <p class="index-excerpt">Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.</p>
-          </div>
-        </li>
-        <li class="index-row" data-cat="team">
-          <time class="index-date" datetime="2026-09-08">09.08.2026</time>
-          <span class="index-cat">Team</span>
-          <div class="index-body">
-            <h3 class="index-headline">Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit.</h3>
-            <p class="index-excerpt">Nisi ut aliquid ex ea commodi consequatur? Quis autem vel eum iure reprehenderit qui in ea voluptate.</p>
-          </div>
-        </li>
-      </ul>
-
-      <div class="index-foot">
-        <span>8 entries · placeholder copy</span>
-        <a class="textlink" href="links.html">Press &amp; links <span class="arr" aria-hidden="true">&rarr;</span></a>
-      </div>
-    </section>
+      <article class="news-article" data-article-view hidden>
+        <a class="textlink backlink" href="news.html" data-news-back><span aria-hidden="true">&larr;</span> All stories</a>
+        <header class="article-head">
+          <p class="kicker" data-article-kicker></p>
+          <h1 class="article-title" data-article-title></h1>
+          <p class="article-meta" data-article-meta></p>
+        </header>
+        <div class="article-body" data-article-body></div>
+        <p class="article-foot"><a class="textlink" href="news.html" data-news-back><span aria-hidden="true">&larr;</span> All stories</a></p>
+      </article>
+    </div>
   </main>
 
   <footer class="footer">

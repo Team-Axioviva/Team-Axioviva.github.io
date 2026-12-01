@@ -732,6 +732,18 @@
     return parts[1] + '.' + parts[2] + '.' + parts[0];
   }
 
+  // Entries tagged "all" (the mirrored GitHub announcements) show in both
+  // editions; everything else belongs to one language only.
+  function newsMatch(post, lang) {
+    var code = (post.lang || 'all').toLowerCase();
+    return code === 'all' || code === '' || code.indexOf(lang) === 0;
+  }
+
+  function postLabel(post, key, lang) {
+    if (lang === 'zh' && post[key + 'Zh']) return post[key + 'Zh'];
+    return post[key] || '';
+  }
+
   function newsroom() {
     var host = document.querySelector('[data-newsroom]');
     if (!host) return;
@@ -767,7 +779,7 @@
       posts.forEach(function (post) {
         if (seen[post.category]) return;
         seen[post.category] = true;
-        cats.push({ id: post.category, label: post.categoryLabel });
+        cats.push({ id: post.category, label: postLabel(post, 'categoryLabel', lang) });
       });
       var html = '<button class="chip" type="button" data-filter="all" aria-pressed="true">' + text.all + '</button>';
       cats.forEach(function (cat) {
@@ -791,17 +803,19 @@
       posts.forEach(function (post) { if (!featured && post.featured) featured = post; });
       if (!featured) featured = posts[0];
       if (!featured) { featuredSlot.innerHTML = ''; return; }
+      var featuredLabel = postLabel(featured, 'categoryLabel', lang);
+      var featuredAuthor = featured.author || 'Team Axioviva';
       featuredSlot.innerHTML =
         '<a class="featured" href="?post=' + encodeURIComponent(featured.slug) + '" data-post="' + featured.slug + '">' +
           '<div class="featured-art" aria-hidden="true">' +
-            '<span class="featured-tag">' + text.featured + ' · ' + featured.categoryLabel + '</span>' +
+            '<span class="featured-tag">' + text.featured + ' · ' + featuredLabel + '</span>' +
             '<img src="' + base + 'assets/images/axioviva-mark-white.png" alt="">' +
           '</div>' +
           '<div class="featured-copy">' +
-            '<p class="kicker">' + featured.categoryLabel + ' · ' + newsDate(featured.date, lang) + '</p>' +
+            '<p class="kicker">' + featuredLabel + ' · ' + newsDate(featured.date, lang) + '</p>' +
             '<h2 class="featured-title">' + mdEscape(featured.title) + '</h2>' +
             '<p class="featured-excerpt">' + mdEscape(featured.excerpt) + '</p>' +
-            '<p class="byline">Team Axioviva · ' + featured.reading + '</p>' +
+            '<p class="byline">' + mdEscape(featuredAuthor) + ' · ' + postLabel(featured, 'reading', lang) + '</p>' +
           '</div>' +
         '</a>';
       featuredSlot.querySelector('a').addEventListener('click', function (event) {
@@ -821,7 +835,7 @@
         html += '<li class="index-row" data-cat="' + post.category + '" data-post="' + post.slug + '"' +
           (match ? '' : ' hidden') + '>' +
           '<time class="index-date" datetime="' + post.date + '">' + newsShortDate(post.date, lang) + '</time>' +
-          '<span class="index-cat">' + post.categoryLabel + '</span>' +
+          '<span class="index-cat">' + postLabel(post, 'categoryLabel', lang) + '</span>' +
           '<div class="index-body">' +
             '<h3 class="index-headline"><a href="?post=' + encodeURIComponent(post.slug) + '">' + mdEscape(post.title) + '</a></h3>' +
             '<p class="index-excerpt">' + mdEscape(post.excerpt) + '</p>' +
@@ -857,9 +871,20 @@
       if (indexView) indexView.hidden = true;
       articleView.hidden = false;
       document.body.classList.add('is-reading');
-      if (articleKicker) articleKicker.textContent = post.categoryLabel + ' · ' + newsDate(post.date, lang);
+      if (articleKicker) articleKicker.textContent = postLabel(post, 'categoryLabel', lang) + ' · ' + newsDate(post.date, lang);
       if (articleTitle) articleTitle.textContent = post.title;
-      if (articleMeta) articleMeta.textContent = 'Team Axioviva · ' + post.reading;
+      if (articleMeta) articleMeta.textContent = (post.author || 'Team Axioviva') + ' · ' + postLabel(post, 'reading', lang);
+      var sourceEl = host.querySelector('[data-article-source]');
+      var sourceLink = host.querySelector('[data-article-link]');
+      if (sourceEl && sourceLink) {
+        if (post.url) {
+          sourceEl.hidden = false;
+          sourceLink.href = post.url;
+          sourceLink.textContent = lang === 'zh' ? '在 GitHub 上查看讨论 →' : 'Read the discussion on GitHub →';
+        } else {
+          sourceEl.hidden = true;
+        }
+      }
       if (articleBody) articleBody.innerHTML = '<p class="news-loading">' + text.loading + '</p>';
       document.title = post.title + ' — ' + (host.getAttribute('data-title-brand') || 'Team Axioviva');
       window.scrollTo(0, 0);
@@ -918,9 +943,8 @@
       })
       .then(function (manifest) {
         posts = (manifest.posts || []).filter(function (post) {
-          return (post.lang || 'en').toLowerCase().indexOf(lang) === 0 ||
-            (lang === 'en' && !post.lang);
-        }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+          return newsMatch(post, lang);
+        }).sort(function (a, b) { return a.date === b.date ? 0 : (a.date < b.date ? 1 : -1); });
         renderFeatured();
         renderFilters();
         renderList();
@@ -945,14 +969,13 @@
       .then(function (manifest) {
         if (!manifest) return;
         var posts = (manifest.posts || []).filter(function (post) {
-          return (post.lang || 'en').toLowerCase().indexOf(lang) === 0 ||
-            (lang === 'en' && !post.lang);
-        }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 3);
+          return newsMatch(post, lang);
+        }).sort(function (a, b) { return a.date === b.date ? 0 : (a.date < b.date ? 1 : -1); }).slice(0, 3);
         if (!posts.length) return;
         list.innerHTML = posts.map(function (post) {
           return '<li><a class="news-row" href="news.html?post=' + encodeURIComponent(post.slug) + '">' +
             '<time class="news-date" datetime="' + post.date + '">' + newsShortDate(post.date, lang) + '</time>' +
-            '<span class="news-cat">' + post.categoryLabel + '</span>' +
+            '<span class="news-cat">' + postLabel(post, 'categoryLabel', lang) + '</span>' +
             '<span class="news-title">' + mdEscape(post.title) + '</span>' +
             '<span class="news-arrow" aria-hidden="true">&rarr;</span>' +
           '</a></li>';

@@ -15,11 +15,15 @@ inverted to paper white.
 | `websites/en_US/news.html` | News — newsroom masthead, featured story, filterable index, in-page article reader |
 | `websites/zh-CN/` | The same three pages in Simplified Chinese (`index.html`, `links.html`, `news.html`) |
 
-News is **file-driven**, like the RTM wiki: `news/manifest.json` lists the stories,
-`news/en/*.md` and `news/zh-CN/*.md` hold the Markdown, and the page fetches the
-manifest plus one note at a time, renders it in place and keeps `?post=<slug>` in
-the URL. Adding a story = drop a `.md` file in the language folder and add an
-entry to the manifest (slug, date, category, title, excerpt, file, `featured`).
+News comes from **GitHub Discussions**. The Announcements category of
+`Team-Axioviva/real-time-manim` is the source of truth: `tools/news_from_discussions.py`
+reads that category's public Atom feed (full post HTML, no token and no API key),
+converts each entry to Markdown and writes `news/manifest.json` + `news/discussions/<slug>.md`.
+The Pages workflow runs it on every deploy, so posting an announcement is the whole
+publishing step — the site catches up on the next push (or a manual run). The committed
+copy is a snapshot, and the fallback if the feed is unreachable. The newsroom itself
+still fetches the manifest plus one note at a time, renders it in place and keeps
+`?post=<slug>` in the URL.
 
 All body copy is **Lorem ipsum placeholder** until final text lands. Section
 labels, product names and destinations are real.
@@ -31,9 +35,10 @@ index.html              Language router (root)
 websites/en_US/         English edition: index.html, links.html, news.html
 websites/zh-CN/         Simplified Chinese edition: index.html, links.html, news.html
 news/
-  manifest.json         Story list (slug, lang, date, category, title, excerpt, file)
-  en/*.md               English stories
-  zh-CN/*.md            Chinese stories
+  manifest.json         Announcement list (generated from the Discussions feed)
+  discussions/*.md      One Markdown file per announcement (generated snapshot)
+tools/
+  news_from_discussions.py   Feed -> snapshot; the same call runs in CI
 assets/
   css/axioviva.css      One stylesheet for every page
   js/axioviva.js        One classic (non-module) script; every feature guards on its element

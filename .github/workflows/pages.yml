@@ -26,6 +26,8 @@ jobs:
           cp index.html _site/
           cp -r websites assets news _site/
           touch _site/.nojekyll
+      - name: Refresh announcements from GitHub Discussions
+        run: python3 tools/news_from_discussions.py --out _site/news
       - uses: actions/configure-pages@v5
         with:
           enablement: true

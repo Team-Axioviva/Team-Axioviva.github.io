@@ -9,9 +9,10 @@ inverted to paper white.
 
 | File | Page |
 |---|---|
-| `index.html` | Home — Team Axioviva, Our Mission, Real-time-manim, Manteraction, news teaser, links band |
-| `links.html` | Links — every destination (products, code, team) |
-| `news.html` | News — newsroom masthead, featured story, filterable index, in-page article reader |
+| `index.html` | Root language router — sends the visitor to `en_US/` or `zh-CN/` from `navigator.language`, remembers the choice |
+| `en_US/index.html` | Home — Team Axioviva, Our Mission, Real-time-manim, Manteraction, news teaser, links band |
+| `en_US/links.html` | Links — every destination (products, code, team) |
+| `en_US/news.html` | News — newsroom masthead, featured story, filterable index, in-page article reader |
 | `zh-CN/` | The same three pages in Simplified Chinese (`index.html`, `links.html`, `news.html`) |
 
 News is **file-driven**, like the RTM wiki: `news/manifest.json` lists the stories,
@@ -26,13 +27,17 @@ labels, product names and destinations are real.
 ## Structure
 
 ```text
-index.html            Home
-links.html            Directory
-news.html             Newsroom
+index.html              Language router (root)
+en_US/                  English edition: index.html, links.html, news.html
+zh-CN/                  Simplified Chinese edition: index.html, links.html, news.html
+news/
+  manifest.json         Story list (slug, lang, date, category, title, excerpt, file)
+  en/*.md               English stories
+  zh-CN/*.md            Chinese stories
 assets/
-  css/axioviva.css    One stylesheet for the three pages
-  js/axioviva.js      One classic (non-module) script; every feature guards on its element
-  images/             Logo lockup, mark, wordmark (transparent), favicons
+  css/axioviva.css      One stylesheet for every page
+  js/axioviva.js        One classic (non-module) script; every feature guards on its element
+  images/               Logo mark, wordmark (transparent), favicons
 .github/workflows/pages.yml
 ```
 
@@ -51,7 +56,9 @@ assets/
 
 ```bash
 python3 -m http.server 8137
-# http://127.0.0.1:8137/index.html
+# http://127.0.0.1:8137/          language router
+# http://127.0.0.1:8137/en_US/    English edition
+# http://127.0.0.1:8137/zh-CN/    Chinese edition
 ```
 
 ## Deploy

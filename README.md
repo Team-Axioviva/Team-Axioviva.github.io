@@ -9,11 +9,11 @@ inverted to paper white.
 
 | File | Page |
 |---|---|
-| `index.html` | Root language router — sends the visitor to `en_US/` or `zh-CN/` from `navigator.language`, remembers the choice |
-| `en_US/index.html` | Home — Team Axioviva, Our Mission, Real-time-manim, Manteraction, news teaser, links band |
-| `en_US/links.html` | Links — every destination (products, code, team) |
-| `en_US/news.html` | News — newsroom masthead, featured story, filterable index, in-page article reader |
-| `zh-CN/` | The same three pages in Simplified Chinese (`index.html`, `links.html`, `news.html`) |
+| `index.html` | Root language router — sends the visitor to `websites/en_US/` or `websites/zh-CN/` from `navigator.language`, remembers the choice |
+| `websites/en_US/index.html` | Home — Team Axioviva, Our Mission, Real-time-manim, Manteraction, news teaser, links band |
+| `websites/en_US/links.html` | Links — every destination (products, code, team) |
+| `websites/en_US/news.html` | News — newsroom masthead, featured story, filterable index, in-page article reader |
+| `websites/zh-CN/` | The same three pages in Simplified Chinese (`index.html`, `links.html`, `news.html`) |
 
 News is **file-driven**, like the RTM wiki: `news/manifest.json` lists the stories,
 `news/en/*.md` and `news/zh-CN/*.md` hold the Markdown, and the page fetches the
@@ -28,8 +28,8 @@ labels, product names and destinations are real.
 
 ```text
 index.html              Language router (root)
-en_US/                  English edition: index.html, links.html, news.html
-zh-CN/                  Simplified Chinese edition: index.html, links.html, news.html
+websites/en_US/         English edition: index.html, links.html, news.html
+websites/zh-CN/         Simplified Chinese edition: index.html, links.html, news.html
 news/
   manifest.json         Story list (slug, lang, date, category, title, excerpt, file)
   en/*.md               English stories
@@ -56,9 +56,9 @@ assets/
 
 ```bash
 python3 -m http.server 8137
-# http://127.0.0.1:8137/          language router
-# http://127.0.0.1:8137/en_US/    English edition
-# http://127.0.0.1:8137/zh-CN/    Chinese edition
+# http://127.0.0.1:8137/                      language router
+# http://127.0.0.1:8137/websites/en_US/         English edition
+# http://127.0.0.1:8137/websites/zh-CN/         Chinese edition
 ```
 
 ## Deploy

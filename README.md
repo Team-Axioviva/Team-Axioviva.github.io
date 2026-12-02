@@ -57,6 +57,15 @@ assets/
   ticker, news filters. `prefers-reduced-motion` shows the final state.
 - Every page is a classic `defer` script; no build step.
 
+## Media
+
+The Real-time-manim section plays `assets/videos/thurston-corrugation.mp4` — the
+RTM-Gallery master (`thurston_eversion_cycle.mp4`, 1920×1080 60 fps) re-encoded for
+the web: H.264 CRF 23, full range preserved, `+faststart`, silent, 2.8 MB, 30 s loop.
+Poster: `thurston-corrugation-poster.jpg` (frame at 23 s, the corrugation peak).
+The loop autoplays only on wide viewports without `prefers-reduced-motion`, pauses
+off-screen and carries a Play/Pause control; the master stays untouched in the gallery.
+
 ## Local preview
 
 ```bash

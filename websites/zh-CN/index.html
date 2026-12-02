@@ -130,22 +130,27 @@
         <div class="product-copy" data-reveal>
           <p>创作者只描述想要什么——一个对象、一次变换、一段时间线；引擎负责把它们变成每一帧。</p>
           <p>Python 负责表达，C 负责桥接，Vulkan 负责绘制。三层之间只通过一套接口通信，因此场景代码不因后端变化而改写。</p>
-          <a class="textlink" href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/real_time_manim.html">打开 Real-time-manim 站点 <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <div class="product-links">
+            <a class="textlink" href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/real_time_manim.html">打开 Real-time-manim 站点 <span class="arr" aria-hidden="true">&rarr;</span></a>
+            <a class="textlink" href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/gallary.html">前往 Gallary <span class="arr" aria-hidden="true">&rarr;</span></a>
+          </div>
         </div>
 
-        <figure class="stage stage--dark" data-reveal>
-          <canvas class="stage-canvas" id="rtm-demo" aria-hidden="true"></canvas>
-          <div class="stage-grid" aria-hidden="true"></div>
+        <figure class="stage stage--dark stage--video" data-reveal>
+          <video class="stage-video" id="rtm-video" muted loop playsinline preload="metadata"
+                 poster="../../assets/videos/thurston-corrugation-poster.jpg"
+                 aria-label="Thurston 褶皱：球面经由褶皱状态完成外翻，由 Real-time-manim 渲染">
+            <source src="../../assets/videos/thurston-corrugation.mp4" type="video/mp4">
+          </video>
           <div class="stage-hud">
-            <span class="hud-live"><i aria-hidden="true"></i>实时</span>
+            <span class="hud-live"><i aria-hidden="true"></i>图库</span>
             <span class="hud-sep" aria-hidden="true"></span>
-            <span class="hud-fps"><b id="rtm-fps">60</b> fps</span>
-            <span class="hud-sep" aria-hidden="true"></span>
-            <span class="hud-tag">Vulkan</span>
+            <span class="hud-tag">Thurston 褶皱</span>
+            <button class="hud-toggle" type="button" data-video-toggle aria-pressed="false">播放</button>
           </div>
           <figcaption class="stage-caption">
-            <span class="stage-kicker">场景 014</span>
-            <span class="stage-note">播放时绘制的实时画面。</span>
+            <span class="stage-kicker">球面外翻循环</span>
+            <span class="stage-note">60 fps · Real-time-manim</span>
           </figcaption>
         </figure>
       </div>

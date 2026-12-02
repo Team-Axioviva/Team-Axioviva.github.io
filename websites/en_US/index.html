@@ -133,22 +133,27 @@
         <div class="product-copy" data-reveal>
           <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
           <p>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.</p>
-          <a class="textlink" href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/real_time_manim.html">Open the Real-time-manim site <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <div class="product-links">
+            <a class="textlink" href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/real_time_manim.html">Open the Real-time-manim site <span class="arr" aria-hidden="true">&rarr;</span></a>
+            <a class="textlink" href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/gallary.html">Visit the Gallary <span class="arr" aria-hidden="true">&rarr;</span></a>
+          </div>
         </div>
 
-        <figure class="stage stage--dark" data-reveal>
-          <canvas class="stage-canvas" id="rtm-demo" aria-hidden="true"></canvas>
-          <div class="stage-grid" aria-hidden="true"></div>
+        <figure class="stage stage--dark stage--video" data-reveal>
+          <video class="stage-video" id="rtm-video" muted loop playsinline preload="metadata"
+                 poster="../../assets/videos/thurston-corrugation-poster.jpg"
+                 aria-label="Thurston's corrugation: a sphere everted through a corrugated state, rendered by Real-time-manim">
+            <source src="../../assets/videos/thurston-corrugation.mp4" type="video/mp4">
+          </video>
           <div class="stage-hud">
-            <span class="hud-live"><i aria-hidden="true"></i>Live</span>
+            <span class="hud-live"><i aria-hidden="true"></i>Gallery</span>
             <span class="hud-sep" aria-hidden="true"></span>
-            <span class="hud-fps"><b id="rtm-fps">60</b> fps</span>
-            <span class="hud-sep" aria-hidden="true"></span>
-            <span class="hud-tag">Vulkan</span>
+            <span class="hud-tag">Thurston's corrugation</span>
+            <button class="hud-toggle" type="button" data-video-toggle aria-pressed="false">Play</button>
           </div>
           <figcaption class="stage-caption">
-            <span class="stage-kicker">Scene 014</span>
-            <span class="stage-note">A live frame, drawn as it plays.</span>
+            <span class="stage-kicker">Eversion cycle</span>
+            <span class="stage-note">60 fps · Real-time-manim</span>
           </figcaption>
         </figure>
       </div>

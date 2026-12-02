@@ -428,6 +428,13 @@ button { font: inherit; color: inherit; }
 .textlink--wide {
   margin-top: clamp(28px, 4svh, 44px);
 }
+.product-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: .4em;
+}
+.product-links .textlink { margin-top: 0; }
 
 /* --------------------------------------------------------------------------
    Ticker
@@ -632,6 +639,35 @@ button { font: inherit; color: inherit; }
   height: 100%;
   display: block;
 }
+.stage--video { aspect-ratio: 16 / 9; }
+.stage-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #000;
+  cursor: pointer;
+}
+.stage-hud .hud-toggle {
+  margin-left: auto;
+  padding: calc(4 * var(--unit)) calc(10 * var(--unit));
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .25);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: calc(9 * var(--unit));
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.stage-hud .hud-toggle:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .5); }
+.stage-hud .hud-toggle[aria-pressed="true"] { color: rgba(255, 255, 255, .55); }
 .stage-grid {
   position: absolute;
   inset: 0;

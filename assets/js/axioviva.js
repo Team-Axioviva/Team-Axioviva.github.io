@@ -252,164 +252,52 @@
   }
 
   /* ---------------------------------------------------------------------
-     Real-time-manim stage: a wireframe solid, drawn live.
+     Gallery stage: Thurston's corrugation, looping, with a pause control.
      --------------------------------------------------------------------- */
-  function rtmStage() {
-    var canvas = document.getElementById('rtm-demo');
-    if (!canvas) return;
-    var ctx = canvas.getContext('2d');
-    var stage = canvas.parentElement;
-    var w = 0, h = 0, dpr = 1;
-    var raf = 0, visible = true;
-    var fpsEl = document.getElementById('rtm-fps');
-    var frames = 0, lastFps = performance.now();
+  function galleryVideo() {
+    var video = document.getElementById('rtm-video');
+    if (!video) return;
+    var toggle = document.querySelector('[data-video-toggle]');
+    var zh = (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0;
+    var labels = zh ? { play: '播放', pause: '暂停' } : { play: 'Play', pause: 'Pause' };
 
-    var phi = (1 + Math.sqrt(5)) / 2;
-    var verts = [
-      [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
-      [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
-      [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
-    ];
-    var edges = [];
-    (function () {
-      var min = Infinity;
-      for (var i = 0; i < verts.length; i++) {
-        for (var j = i + 1; j < verts.length; j++) {
-          var d = Math.hypot(
-            verts[i][0] - verts[j][0],
-            verts[i][1] - verts[j][1],
-            verts[i][2] - verts[j][2]
-          );
-          if (d < min) min = d;
-        }
-      }
-      for (var a = 0; a < verts.length; a++) {
-        for (var b = a + 1; b < verts.length; b++) {
-          var dist = Math.hypot(
-            verts[a][0] - verts[b][0],
-            verts[a][1] - verts[b][1],
-            verts[a][2] - verts[b][2]
-          );
-          if (dist < min * 1.02) edges.push([a, b]);
-        }
-      }
-    })();
+    function paint(playing) {
+      if (!toggle) return;
+      toggle.textContent = playing ? labels.pause : labels.play;
+      toggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    }
+    function play() {
+      var attempt = video.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(function () { paint(false); });
+    }
+    // Autoplay only where it is welcome: a wide viewport without reduced motion.
+    var wantPlaying = !reduce && window.matchMedia('(min-width: 700px)').matches;
 
-    function build() {
-      var rect = canvas.getBoundingClientRect();
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = Math.max(1, rect.width);
-      h = Math.max(1, rect.height);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (reduce) draw(0, true);
+    function flip() {
+      wantPlaying = video.paused;
+      if (wantPlaying) play(); else video.pause();
     }
 
-    function project(v, ax, ay, scale) {
-      var x = v[0], y = v[1], z = v[2];
-      var cy = Math.cos(ay), sy = Math.sin(ay);
-      var x1 = x * cy - z * sy;
-      var z1 = x * sy + z * cy;
-      var cx = Math.cos(ax), sx = Math.sin(ax);
-      var y1 = y * cx - z1 * sx;
-      var z2 = y * sx + z1 * cx;
-      var persp = 3.4 / (3.4 + z2 * 0.55);
-      return {
-        x: w / 2 + x1 * scale * persp,
-        y: h / 2 + y1 * scale * persp,
-        z: z2,
-        s: persp
-      };
-    }
+    video.addEventListener('play', function () { paint(true); });
+    video.addEventListener('pause', function () { paint(false); });
+    if (toggle) toggle.addEventListener('click', flip);
+    video.addEventListener('click', flip);
 
-    function draw(t, still) {
-      ctx.clearRect(0, 0, w, h);
-      var scale = Math.min(w, h) * 0.27;
-      var ax = 0.42 + (still ? 0 : t * 0.00022);
-      var ay = 0.3 + (still ? 0 : t * 0.00034);
+    if (wantPlaying) play(); else paint(false);
 
-      var pts = verts.map(function (v) { return project(v, ax, ay, scale); });
-
-      // orbit ring, behind the solid
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(w / 2, h / 2, scale * 1.85, scale * 0.62, still ? 0.18 : Math.sin(t * 0.0004) * 0.24, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(243,243,244,0.18)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([2, 6]);
-      ctx.stroke();
-      ctx.restore();
-
-      edges.forEach(function (e) {
-        var a = pts[e[0]], b = pts[e[1]];
-        var depth = (a.z + b.z) / 2;
-        var alpha = 0.85 - Math.min(0.55, Math.max(0, depth * 0.28));
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = 'rgba(243,243,244,' + alpha.toFixed(3) + ')';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      });
-
-      pts.forEach(function (p) {
-        var alpha = 0.9 - Math.min(0.6, Math.max(0, p.z * 0.3));
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.6 * p.s, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(243,243,244,' + alpha.toFixed(3) + ')';
-        ctx.fill();
-      });
-
-      // a fine tick on the axis, so the frame looks instrumented
-      ctx.strokeStyle = 'rgba(243,243,244,0.22)';
-      ctx.beginPath();
-      ctx.moveTo(w * 0.5, h * 0.5 - scale * 1.28);
-      ctx.lineTo(w * 0.5, h * 0.5 - scale * 1.34);
-      ctx.stroke();
-    }
-
-    function loop(now) {
-      if (!visible) { raf = 0; return; }
-      draw(now - start, false);
-      frames++;
-      if (now - lastFps > 500) {
-        var fps = Math.round((frames * 1000) / (now - lastFps));
-        if (fpsEl) fpsEl.textContent = String(Math.min(fps, 60));
-        frames = 0;
-        lastFps = now;
-      }
-      raf = frame(loop);
-    }
-
-    var start = performance.now();
-    function startLoop() {
-      if (raf || reduce) return;
-      lastFps = performance.now();
-      frames = 0;
-      raf = frame(loop);
-    }
-    function stopLoop() {
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    }
-
-    var resizeTimer = 0;
-    window.addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { build(); if (reduce) draw(0, true); }, 150);
-    });
-
+    // The stage sits below the fold: start when it scrolls in, stop when it
+    // leaves, and never override a pause the visitor asked for.
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          visible = entry.isIntersecting;
-          if (visible) startLoop(); else stopLoop();
+          if (entry.isIntersecting) {
+            if (wantPlaying && video.paused) play();
+          } else if (!video.paused) {
+            video.pause();
+          }
         });
-      }, { threshold: 0 }).observe(stage);
+      }, { threshold: 0.15 }).observe(video);
     }
-
-    build();
-    startLoop();
   }
 
   /* ---------------------------------------------------------------------
@@ -993,7 +881,7 @@
     reveal();
     counters();
     heroField();
-    rtmStage();
+    galleryVideo();
     manteractionStage();
     rowSpotlight();
     newsroom();

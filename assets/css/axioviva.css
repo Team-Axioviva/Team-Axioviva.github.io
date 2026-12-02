@@ -435,6 +435,9 @@ button { font: inherit; color: inherit; }
   margin-top: .4em;
 }
 .product-links .textlink { margin-top: 0; }
+/* Manteraction is text only: the copy keeps the left column the product
+   stages use, so the section still reads as part of the same grid. */
+.product-body--text .product-copy { grid-column: 1 / 7; }
 
 /* --------------------------------------------------------------------------
    Ticker
@@ -627,18 +630,6 @@ button { font: inherit; color: inherit; }
   border: 1px solid rgba(13, 13, 14, .9);
   box-shadow: 0 50px 100px -60px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .07);
 }
-.stage--light {
-  background: linear-gradient(180deg, #fcfcfd 0%, #f1f1f3 100%);
-  border: 1px solid var(--hairline);
-  box-shadow: 0 40px 80px -60px rgba(13, 13, 14, .45);
-}
-.stage-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
 .stage--video { aspect-ratio: 16 / 9; }
 .stage-video {
   position: absolute;
@@ -668,16 +659,6 @@ button { font: inherit; color: inherit; }
 }
 .stage-hud .hud-toggle:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .5); }
 .stage-hud .hud-toggle[aria-pressed="true"] { color: rgba(255, 255, 255, .55); }
-.stage-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
-  background-size: calc(100% / 12) calc(100% / 8);
-  opacity: .8;
-}
 .stage-hud {
   position: absolute;
   top: calc(16 * var(--unit));
@@ -692,14 +673,12 @@ button { font: inherit; color: inherit; }
   text-transform: uppercase;
   color: rgba(243, 243, 244, .62);
 }
-.stage-hud--ink { color: var(--ink-3); }
 .hud-live {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   color: #fff;
 }
-.stage-hud--ink .hud-live { color: var(--ink); }
 .hud-live i {
   width: 6px;
   height: 6px;
@@ -708,8 +687,6 @@ button { font: inherit; color: inherit; }
   animation: hud-pulse 2.4s var(--ease) infinite;
 }
 .hud-sep { width: 1px; height: 11px; background: var(--night-hair); }
-.stage-hud--ink .hud-sep { background: var(--hairline); }
-.hud-fps b { color: #fff; font-weight: 400; font-variant-numeric: tabular-nums; }
 
 .stage-caption {
   position: absolute;
@@ -726,12 +703,8 @@ button { font: inherit; color: inherit; }
   text-transform: uppercase;
   color: rgba(243, 243, 244, .46);
 }
-.stage-caption--ink { color: var(--ink-3); }
 .stage-kicker { color: rgba(243, 243, 244, .8); }
-.stage-caption--ink .stage-kicker { color: var(--ink-2); }
 
-.product-body--reverse .stage { grid-column: 1 / 7; grid-row: 1; }
-.product-body--reverse .product-copy { grid-column: 8 / 13; }
 
 .feature-grid {
   list-style: none;
@@ -1564,13 +1537,9 @@ html[lang="zh-CN"] .footer-heading { letter-spacing: .12em; }
   .taskbar-nav { display: none; }
   .taskbar-sub { display: flex; }
   .hero { min-height: calc(100svh - var(--taskbar-h) - 32px); }
-  .product-body .stage,
-  .product-body--reverse .stage {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
+  .product-body .stage { grid-column: 1 / -1; grid-row: auto; }
   .product-body .product-copy,
-  .product-body--reverse .product-copy {
+  .product-body--text .product-copy {
     grid-column: 1 / -1;
     max-width: 44em;
   }

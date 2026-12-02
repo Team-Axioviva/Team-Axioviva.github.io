@@ -1590,6 +1590,7 @@ html[lang="zh-CN"] .footer-heading { letter-spacing: .12em; }
 @media (max-width: 700px) {
   .taskbar-cta { display: none; }
   .stage { aspect-ratio: 4 / 3; }
+  .stage--video { aspect-ratio: 16 / 9; }
   .stage-caption { flex-direction: column; gap: 4px; }
   .news-row {
     grid-template-columns: minmax(0, 1fr) 24px;

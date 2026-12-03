@@ -73,7 +73,7 @@
     Array.prototype.forEach.call(targets, function (el) {
       var kids = el.querySelectorAll('.stat, .feature');
       Array.prototype.forEach.call(kids, function (kid, i) {
-        kid.style.setProperty('--d', (i * 90) + 'ms');
+        kid.style.setProperty('--d', (i * 140) + 'ms');
       });
     });
 
@@ -91,6 +91,202 @@
     }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
 
     Array.prototype.forEach.call(targets, function (el) { io.observe(el); });
+  }
+
+  /* ---------------------------------------------------------------------
+     Mission type-out: three cursors write the section at once.
+     Each stream lays its copy out as single characters (the line breaks are
+     fixed from the first frame, so nothing reflows while it types), reveals
+     them one at a time under a blinking caret, and puts the plain text back
+     when every stream has finished.
+     --------------------------------------------------------------------- */
+  function typing() {
+    var targets = document.querySelectorAll('[data-type]');
+    if (!targets.length) return;
+
+    /* Per stream (title, lead, statement): ms per character, and the lag
+       before that stream starts typing once it is on screen. */
+    var RATE = [64, 15, 12.5];
+    var LAG = [0, 60, 130];
+
+    var streams = [];
+    Array.prototype.forEach.call(targets, function (el, index) {
+      streams.push({
+        el: el,
+        raw: el.textContent,
+        text: '',
+        chars: [],
+        caret: null,
+        i: 0,
+        rate: RATE[index % RATE.length],
+        lag: LAG[index % LAG.length],
+        started: false,
+        done: false
+      });
+    });
+
+    if (reduce || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(streams, function (s) {
+        s.el.classList.add('is-done');
+      });
+      return;
+    }
+
+    var finished = 0;
+
+    /* Line boxes of the untouched copy, as characters per line. Balance can
+       distribute a paragraph a character differently once every glyph is its
+       own inline box (seen on CJK at phone width), so the split is checked
+       against this skeleton and forced onto it when it drifts — the copy must
+       not re-wrap when the plain text is put back. */
+    function plainLines(el) {
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var node = walker.nextNode();
+      var lines = [];
+      if (!node) return lines;
+      var range = document.createRange();
+      var top = null;
+      for (var i = 0; i < node.length; i++) {
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        var r = range.getBoundingClientRect();
+        if (!r.height) continue;
+        var t = Math.round(r.top);
+        if (top === null || Math.abs(t - top) > 1) { lines.push(0); top = t; }
+        lines[lines.length - 1] += 1;
+      }
+      return lines;
+    }
+
+    function armedLines(s) {
+      var lines = [];
+      var top = null;
+      for (var i = 0; i < s.chars.length; i++) {
+        var t = Math.round(s.chars[i].getBoundingClientRect().top);
+        if (top === null || Math.abs(t - top) > 1) { lines.push(0); top = t; }
+        lines[lines.length - 1] += 1;
+      }
+      return lines;
+    }
+
+    function build(s, breaks) {
+      s.chars.length = 0;
+      var frag = document.createDocumentFragment();
+      var line = 0;
+      var inLine = 0;
+      for (var i = 0; i < s.text.length; i++) {
+        var span = document.createElement('span');
+        span.className = 'typing-char';
+        span.appendChild(document.createTextNode(s.text.charAt(i)));
+        frag.appendChild(span);
+        s.chars.push(span);
+        inLine += 1;
+        if (breaks && line < breaks.length - 1 && inLine === breaks[line]) {
+          frag.appendChild(document.createElement('br'));
+          line += 1;
+          inLine = 0;
+        }
+      }
+      s.el.textContent = '';
+      s.el.appendChild(frag);
+      if (!s.caret) {
+        var caret = document.createElement('i');
+        caret.className = 'type-caret';
+        caret.setAttribute('aria-hidden', 'true');
+        s.caret = caret;
+      }
+      s.el.appendChild(s.caret);
+      s.el.classList.add('is-armed');
+    }
+
+    function arm(s) {
+      s.text = s.raw.replace(/\s+/g, ' ').trim();
+      if (!s.text) { s.done = true; finished += 1; return false; }
+      if (s.text !== s.raw) s.el.textContent = s.text;
+      var skeleton = plainLines(s.el);
+      var covered = 0;
+      for (var k = 0; k < skeleton.length; k++) covered += skeleton[k];
+      build(s, null);
+      var drift = armedLines(s);
+      /* Only trust the skeleton when it accounts for every character. */
+      if (covered === s.text.length && JSON.stringify(drift) !== JSON.stringify(skeleton)) build(s, skeleton);
+      return true;
+    }
+
+    /* The caret rides the insertion point: the left edge of the next
+       character, or the right edge of the last one once the stream ends. */
+    function placeCaret(s) {
+      if (!s.caret) return;
+      var ref = s.chars[Math.min(s.i, s.chars.length - 1)];
+      var at = ref.getBoundingClientRect();
+      var box = s.el.getBoundingClientRect();
+      var x = (s.i >= s.chars.length ? at.right : at.left) - box.left;
+      var y = at.top - box.top;
+      s.caret.style.transform = 'translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px)';
+      s.caret.style.height = at.height.toFixed(1) + 'px';
+    }
+
+    function restore(s) {
+      s.el.textContent = s.raw;
+      s.el.classList.remove('is-armed');
+      s.el.classList.add('is-done');
+      s.caret = null;
+      s.chars.length = 0;
+    }
+
+    function finish() {
+      /* Every caret rests at its end position, then they fade together and
+         the copy goes back to plain text. */
+      setTimeout(function () {
+        Array.prototype.forEach.call(streams, function (s) {
+          if (s.caret) s.caret.classList.add('is-out');
+        });
+        setTimeout(function () {
+          Array.prototype.forEach.call(streams, function (s) {
+            if (s.caret) restore(s);
+          });
+        }, 420);
+      }, 620);
+    }
+
+    function streamDone(s) {
+      s.done = true;
+      finished += 1;
+      if (finished === streams.length) finish();
+    }
+
+    function typeNext(s) {
+      if (s.i >= s.chars.length) { streamDone(s); return; }
+      var ch = s.text.charAt(s.i);
+      s.chars[s.i].classList.add('is-on');
+      s.i += 1;
+      placeCaret(s);
+      var wait = s.rate * (0.55 + Math.random() * 0.95);
+      if ('。．！？!?.'.indexOf(ch) > -1) wait += 170;
+      else if ('，、；：,;:'.indexOf(ch) > -1) wait += 70;
+      else if (ch === '\u2014' || ch === '\u2013') wait += 110;
+      s.timer = setTimeout(function () { typeNext(s); }, wait);
+    }
+
+    function start(s) {
+      if (s.started) return;
+      s.started = true;
+      if (!arm(s)) return;
+      placeCaret(s);
+      setTimeout(function () { typeNext(s); }, s.lag);
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        for (var i = 0; i < streams.length; i++) {
+          if (streams[i].el === entry.target) { start(streams[i]); break; }
+        }
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.35, rootMargin: '0px 0px -6% 0px' });
+
+    Array.prototype.forEach.call(streams, function (s) { io.observe(s.el); });
   }
 
   /* ---------------------------------------------------------------------
@@ -713,6 +909,7 @@
     taskbar();
     progress();
     reveal();
+    typing();
     counters();
     heroField();
     galleryVideo();

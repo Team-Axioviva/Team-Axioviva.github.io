@@ -56,9 +56,14 @@ assets/
   width (unchanged ≤1590px, margins 155px at 1710, 260px at 1920).
 - Type: Times New Roman display + UI monospace labels. No webfonts, no CDN —
   the site works offline and on restricted networks.
-- Motion: hero mask reveal, pointer-leaning dot field, live wireframe stage
-  (Real-time-manim), pointer-displaced dot grid (Manteraction), scroll reveals,
-  ticker, news filters. `prefers-reduced-motion` shows the final state.
+- Motion: hero mask reveal, pointer-leaning dot field, pipeline band
+  (Python → C → Vulkan wires), scroll reveals — the section heads converge
+  (title slides right from the left, lead slides left from the right), the
+  feature trio lands one card at a time, 0.14 s apart — the mission copy is
+  typed out by three parallel cursors (characters revealed in place so
+  nothing reflows, one blinking caret per stream, plain text restored when
+  all three finish) — news filters. `prefers-reduced-motion` shows the final
+  state (no type-out, no frame dots).
 - Every page is a classic `defer` script; no build step.
 
 ## Media

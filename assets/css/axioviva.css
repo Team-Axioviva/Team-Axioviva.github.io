@@ -498,6 +498,7 @@ button { font: inherit; color: inherit; }
 }
 
 .section-head {
+  --converge: clamp(22px, 3vw, 56px);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gutter);
@@ -581,6 +582,45 @@ button { font: inherit; color: inherit; }
   color: var(--ink-2);
 }
 
+/* Mission type-out: three cursors write the section at once. Every
+   character is laid out up front (nothing reflows while the copy types),
+   each stream carries its own blinking caret, and the plain text is put
+   back once all three streams are done. JS arms the stream on approach. */
+
+.js [data-type] { visibility: hidden; }
+.js [data-type].is-armed,
+.js [data-type].is-done { visibility: visible; }
+
+.typing-char { visibility: hidden; }
+.typing-char.is-on { visibility: visible; }
+
+[data-type].is-armed { position: relative; }
+
+.type-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: .055em;
+  height: 1em;
+  min-width: 2px;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity .36s var(--ease);
+}
+.type-caret::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  animation: type-blink 1.06s step-end infinite;
+}
+.type-caret.is-out { opacity: 0; }
+
+@keyframes type-blink {
+  0%, 54% { opacity: 1; }
+  55%, 100% { opacity: 0; }
+}
+
 /* --------------------------------------------------------------------------
    Product sections and stages
    -------------------------------------------------------------------------- */
@@ -659,24 +699,18 @@ button { font: inherit; color: inherit; }
     pointer-events: none;
   }
 }
-/* Index / title / description are shared rows across the three columns, so
-   the descriptions hold one baseline even when one title wraps. */
+/* Title / description are shared rows across the three columns, so the
+   descriptions hold one baseline even when one title wraps. */
 @supports (grid-template-rows: subgrid) {
-  .feature-grid { grid-template-rows: repeat(3, auto); }
+  .feature-grid { grid-template-rows: repeat(2, auto); }
   .feature {
-    grid-row: span 3;
+    grid-row: span 2;
     display: grid;
     grid-template-rows: subgrid;
   }
 }
-.feature-index {
-  font-family: var(--mono);
-  font-size: calc(10 * var(--unit));
-  letter-spacing: .2em;
-  color: var(--ink-3);
-}
 .feature-title {
-  margin: .75em 0 .5em;
+  margin: 0 0 .5em;
   font-size: clamp(20px, 1.7vw, 30px);
   font-weight: 700;
   letter-spacing: -.015em;
@@ -687,6 +721,36 @@ button { font: inherit; color: inherit; }
   font-size: calc(15.5 * var(--unit));
   line-height: 1.55;
   color: var(--ink-2);
+}
+/* The trio arrives one card at a time. The group trigger only fades the top
+   rule in — the cards carry the motion, each rising from its own offset on
+   the --d lag the reveal script writes (0 / 140 / 280 ms), so the row lands
+   left to right instead of as one block. */
+.js .feature-grid[data-reveal] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  border-top-color: transparent;
+  transition: border-top-color .85s var(--ease) .1s;
+}
+.js .feature-grid[data-reveal].is-in {
+  border-top-color: var(--hairline);
+  transition: border-top-color .85s var(--ease) .1s;
+}
+.js .feature-grid[data-reveal] > .feature {
+  opacity: 0;
+  transform: translateY(26px);
+  filter: blur(6px);
+}
+.js .feature-grid[data-reveal].is-in > .feature {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity .95s var(--ease),
+    transform 1.15s var(--ease),
+    filter .95s var(--ease);
+  transition-delay: var(--d, 0s);
 }
 
 /* --------------------------------------------------------------------------
@@ -1400,6 +1464,31 @@ html[lang="zh-CN"] .pipe-meta {
   transition-delay: var(--d, 0s);
 }
 
+/* Section heads converge instead of rising. The title waits a little to the
+   left of its column and the lead a little to the right; as the head enters,
+   the left text shifts right and the right text shifts left, both fading in.
+   Only the two halves carry the transform, so the 12-column alignment of the
+   head itself never moves. */
+.js .section-head[data-reveal] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.js .section-head[data-reveal] > * { opacity: 0; }
+.js .section-head[data-reveal] > .section-title {
+  transform: translateX(calc(-1 * var(--converge, 48px)));
+}
+.js .section-head[data-reveal] > .section-lead {
+  transform: translateX(var(--converge, 48px));
+}
+.js .section-head[data-reveal].is-in > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity .9s var(--ease),
+    transform 1.05s var(--ease);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
@@ -1413,6 +1502,20 @@ html[lang="zh-CN"] .pipe-meta {
     opacity: 1;
     transform: none;
     filter: none;
+  }
+  /* No type-out: the mission copy is simply present. */
+  .js [data-type] { visibility: visible; }
+  .type-caret { display: none; }
+  /* Feature cards are hidden individually, so lift them too. */
+  .js .feature-grid[data-reveal] > .feature {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  /* The converging halves are hidden by their own rule, not the container's. */
+  .js .section-head[data-reveal] > * {
+    opacity: 1;
+    transform: none;
   }
   /* No frame dots: the finished animation leaves them parked on the wires,
      so the band falls back to the static diagram. */

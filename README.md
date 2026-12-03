@@ -54,8 +54,10 @@ assets/
   margin; on top of it `--page` (1400px) caps the column and `--page-x` grows
   the margins past it, so every page and the hero share one right edge at any
   width (unchanged ≤1590px, margins 155px at 1710, 260px at 1920).
-- Type: Times New Roman display + UI monospace labels. No webfonts, no CDN —
-  the site works offline and on restricted networks.
+- Type: Times New Roman display + UI monospace labels. The zh edition swaps in
+  Songti SC for CJK body/heads, but Latin-only display text (the hero title)
+  stays on the Times stack, so the big title is identical in both locales.
+  No webfonts, no CDN — the site works offline and on restricted networks.
 - Motion: hero mask reveal, pointer-leaning dot field, pipeline band
   (Python → C → Vulkan wires), scroll reveals — the section heads converge
   (title slides right from the left, lead slides left from the right), the

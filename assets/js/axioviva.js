@@ -416,14 +416,17 @@
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
     }
 
-    canvas.addEventListener('pointermove', function (e) {
+    // Listen on the hero, not the canvas: the text layer sits above the
+    // canvas, so a canvas-bound listener would stop tracking the moment
+    // the pointer crossed any hero copy. Moves over children bubble here.
+    hero.addEventListener('pointermove', function (e) {
       var rect = canvas.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
       pointer.on = true;
       if (reduce) draw(0, true);
     });
-    canvas.addEventListener('pointerleave', function () {
+    hero.addEventListener('pointerleave', function () {
       pointer.on = false;
       if (reduce) draw(0, true);
     });

@@ -42,7 +42,11 @@
   --measure: 34em;
   --r: 14px;
 
-  --serif: "Times New Roman", Times, serif;
+  /* --serif-latin stays the Latin display face in both editions; the zh
+     override below swaps --serif for a CJK face, but Latin-only display text
+     (the hero title) pins itself to --serif-latin so the opening matches. */
+  --serif-latin: "Times New Roman", Times, serif;
+  --serif: var(--serif-latin);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --ease-mask: cubic-bezier(.16, 1, .3, 1);
@@ -1394,7 +1398,13 @@ html[lang="zh-CN"] {
   --mono: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 html[lang="zh-CN"] body { line-height: 1.75; }
-html[lang="zh-CN"] .hero-title,
+/* The hero title is Latin ("Team Axioviva") in both editions: keep it on the
+   same Times stack and tracking as en_US instead of Songti's Latin fallback,
+   so the big opening title is identical across locales. */
+html[lang="zh-CN"] .hero-title {
+  font-family: var(--serif-latin);
+  letter-spacing: -.038em;
+}
 html[lang="zh-CN"] .section-title,
 html[lang="zh-CN"] .featured-title,
 html[lang="zh-CN"] .statement,

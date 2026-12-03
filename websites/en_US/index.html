@@ -70,21 +70,22 @@
       </div>
     </section>
 
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <span class="ticker-group">
-          <b>Real-time-manim</b><i></i><b>Manteraction</b><i></i><b>Vulkan</b><i></i><b>Manim</b><i></i><b>60 fps</b><i></i><b>Python · C · Vulkan</b><i></i>
-        </span>
-        <span class="ticker-group">
-          <b>Real-time-manim</b><i></i><b>Manteraction</b><i></i><b>Vulkan</b><i></i><b>Manim</b><i></i><b>60 fps</b><i></i><b>Python · C · Vulkan</b><i></i>
-        </span>
+    <!-- Pipeline band: Python -> C -> Vulkan, with frame dots running the wire.
+         Replaces the old scrolling keyword ticker. -->
+    <div class="pipeline" aria-hidden="true">
+      <div class="pipeline-row">
+        <span class="pipe-node">Python</span>
+        <span class="pipe-line"><i></i><i></i><i></i></span>
+        <span class="pipe-node">C</span>
+        <span class="pipe-line"><i></i><i></i><i></i></span>
+        <span class="pipe-node">Vulkan</span>
+        <span class="pipe-meta"><i></i>60 fps</span>
       </div>
     </div>
 
     <!-- 01 / Our Mission -->
     <section class="section mission" id="mission" aria-labelledby="mission-heading">
       <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-num">01</span> About</p>
         <h2 class="section-title" id="mission-heading">Our Mission</h2>
         <div class="section-lead">
           <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
@@ -114,7 +115,6 @@
     <!-- 02 / Real-time-manim -->
     <section class="section product product--rtm" id="real-time-manim" aria-labelledby="rtm-heading">
       <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-num">02</span> Product</p>
         <h2 class="section-title" id="rtm-heading">Real-time-manim</h2>
         <div class="section-lead">
           <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam.</p>
@@ -137,16 +137,6 @@
                  aria-label="Thurston's corrugation: a sphere everted through a corrugated state, rendered by Real-time-manim">
             <source src="../../assets/videos/thurston-corrugation.mp4" type="video/mp4">
           </video>
-          <div class="stage-hud">
-            <span class="hud-live"><i aria-hidden="true"></i>Gallery</span>
-            <span class="hud-sep" aria-hidden="true"></span>
-            <span class="hud-tag">Thurston's corrugation</span>
-            <button class="hud-toggle" type="button" data-video-toggle aria-pressed="false">Play</button>
-          </div>
-          <figcaption class="stage-caption">
-            <span class="stage-kicker">Eversion cycle</span>
-            <span class="stage-note">60 fps · Real-time-manim</span>
-          </figcaption>
         </figure>
       </div>
 
@@ -172,7 +162,6 @@
     <!-- 03 / Manteraction -->
     <section class="section product product--manteraction" id="manteraction" aria-labelledby="manteraction-heading">
       <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-num">03</span> Product</p>
         <h2 class="section-title" id="manteraction-heading">Manteraction</h2>
         <div class="section-lead">
           <p>At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti.</p>
@@ -188,42 +177,9 @@
       </div>
     </section>
 
-    <!-- Latest from the newsroom -->
-    <section class="section news-teaser" aria-labelledby="news-heading">
-      <div class="section-head section-head--tight" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-num">04</span> Newsroom</p>
-        <h2 class="section-title" id="news-heading">News</h2>
-        <div class="section-lead">
-          <p>Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.</p>
-        </div>
-      </div>
-
-      <ul class="news-list" data-news-teaser data-lang="en" data-base="../../" data-reveal>
-        <li>
-          <a class="news-row" href="news.html?post=discussion-9">
-            <time class="news-date" datetime="2026-11-24">11.24.2026</time>
-            <span class="news-cat">Announcements</span>
-            <span class="news-title">Why is there so little PR?</span>
-            <span class="news-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-        </li>
-        <li>
-          <a class="news-row" href="news.html?post=discussion-8">
-            <time class="news-date" datetime="2026-11-24">11.24.2026</time>
-            <span class="news-cat">Announcements</span>
-            <span class="news-title">Welcome to real-time-manim Discussions!</span>
-            <span class="news-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-        </li>
-      </ul>
-
-      <a class="textlink textlink--wide" href="news.html">All news <span class="arr" aria-hidden="true">&rarr;</span></a>
-    </section>
-
     <!-- The way out: every destination in one place. -->
     <section class="links-band" aria-labelledby="links-heading">
       <div class="links-band-inner" data-reveal>
-        <p class="eyebrow eyebrow--light">Directory</p>
         <h2 class="links-band-title" id="links-heading">Everything we make,<br>in one place.</h2>
         <p class="links-band-copy">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.</p>
         <a class="btn btn-invert" href="links.html">All links <span class="arr" aria-hidden="true">&rarr;</span></a>

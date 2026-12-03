@@ -69,20 +69,21 @@
       </div>
     </section>
 
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <span class="ticker-group">
-          <b>Real-time-manim</b><i></i><b>Manteraction</b><i></i><b>Vulkan</b><i></i><b>Manim</b><i></i><b>60 fps</b><i></i><b>Python · C · Vulkan</b><i></i>
-        </span>
-        <span class="ticker-group">
-          <b>Real-time-manim</b><i></i><b>Manteraction</b><i></i><b>Vulkan</b><i></i><b>Manim</b><i></i><b>60 fps</b><i></i><b>Python · C · Vulkan</b><i></i>
-        </span>
+    <!-- Pipeline band: Python -> C -> Vulkan, with frame dots running the wire.
+         Replaces the old scrolling keyword ticker. -->
+    <div class="pipeline" aria-hidden="true">
+      <div class="pipeline-row">
+        <span class="pipe-node">Python</span>
+        <span class="pipe-line"><i></i><i></i><i></i></span>
+        <span class="pipe-node">C</span>
+        <span class="pipe-line"><i></i><i></i><i></i></span>
+        <span class="pipe-node">Vulkan</span>
+        <span class="pipe-meta"><i></i>60 fps</span>
       </div>
     </div>
 
     <section class="section mission" id="mission" aria-labelledby="mission-heading">
       <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-num">01</span> 关于</p>
         <h2 class="section-title" id="mission-heading">我们的使命</h2>
         <div class="section-lead">
           <p>我们做工具，也做方法：让数学的表达从静态图稿，变成可以运行、可以触摸的过程。</p>
@@ -111,7 +112,6 @@
 
     <section class="section product product--rtm" id="real-time-manim" aria-labelledby="rtm-heading">
       <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-num">02</span> 产品</p>
         <h2 class="section-title" id="rtm-heading">Real-time-manim</h2>
         <div class="section-lead">
           <p>把 Manim 的场景直接送进实时渲染管线：写下的对象与动画，在运行时即刻可见。</p>
@@ -134,16 +134,6 @@
                  aria-label="Thurston 褶皱：球面经由褶皱状态完成外翻，由 Real-time-manim 渲染">
             <source src="../../assets/videos/thurston-corrugation.mp4" type="video/mp4">
           </video>
-          <div class="stage-hud">
-            <span class="hud-live"><i aria-hidden="true"></i>图库</span>
-            <span class="hud-sep" aria-hidden="true"></span>
-            <span class="hud-tag">Thurston 褶皱</span>
-            <button class="hud-toggle" type="button" data-video-toggle aria-pressed="false">播放</button>
-          </div>
-          <figcaption class="stage-caption">
-            <span class="stage-kicker">球面外翻循环</span>
-            <span class="stage-note">60 fps · Real-time-manim</span>
-          </figcaption>
         </figure>
       </div>
 
@@ -168,7 +158,6 @@
 
     <section class="section product product--manteraction" id="manteraction" aria-labelledby="manteraction-heading">
       <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-num">03</span> 产品</p>
         <h2 class="section-title" id="manteraction-heading">Manteraction</h2>
         <div class="section-lead">
           <p>另一半问题：画面不只是播放，还能被操作。</p>
@@ -184,40 +173,8 @@
       </div>
     </section>
 
-    <section class="section news-teaser" aria-labelledby="news-heading">
-      <div class="section-head section-head--tight" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-num">04</span> 新闻编辑部</p>
-        <h2 class="section-title" id="news-heading">新闻</h2>
-        <div class="section-lead">
-          <p>来自团队与项目的记录：发布、方法，以及正在做的实验。</p>
-        </div>
-      </div>
-
-      <ul class="news-list" data-news-teaser data-lang="zh-CN" data-base="../../" data-reveal>
-        <li>
-          <a class="news-row" href="news.html?post=discussion-9">
-            <time class="news-date" datetime="2026-11-24">2026.11.24</time>
-            <span class="news-cat">公告</span>
-            <span class="news-title">Why is there so little PR?</span>
-            <span class="news-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-        </li>
-        <li>
-          <a class="news-row" href="news.html?post=discussion-8">
-            <time class="news-date" datetime="2026-11-24">2026.11.24</time>
-            <span class="news-cat">公告</span>
-            <span class="news-title">Welcome to real-time-manim Discussions!</span>
-            <span class="news-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-        </li>
-      </ul>
-
-      <a class="textlink textlink--wide" href="news.html">全部新闻 <span class="arr" aria-hidden="true">&rarr;</span></a>
-    </section>
-
     <section class="links-band" aria-labelledby="links-heading">
       <div class="links-band-inner" data-reveal>
-        <p class="eyebrow eyebrow--light">目录</p>
         <h2 class="links-band-title" id="links-heading">一处收录我们的<br>全部作品。</h2>
         <p class="links-band-copy">产品站点、图库、手册与源码，都从这里进入。</p>
         <a class="btn btn-invert" href="links.html">全部链接 <span class="arr" aria-hidden="true">&rarr;</span></a>

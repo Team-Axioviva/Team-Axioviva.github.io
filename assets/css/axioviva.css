@@ -381,9 +381,6 @@ button { font: inherit; color: inherit; }
 .textlink .arr { transition: transform .4s var(--ease); }
 .textlink:hover { border-color: var(--ink); }
 .textlink:hover .arr { transform: translateX(4px); }
-.textlink--wide {
-  margin-top: clamp(28px, 4svh, 44px);
-}
 .product-links {
   display: flex;
   flex-wrap: wrap;
@@ -524,9 +521,6 @@ button { font: inherit; color: inherit; }
   letter-spacing: -.012em;
   color: var(--ink-2);
 }
-
-.section-head--tight .section-title { grid-column: 1 / 6; }
-.section-head--tight .section-lead { grid-column: 7 / 13; }
 
 /* --------------------------------------------------------------------------
    Mission
@@ -694,48 +688,6 @@ button { font: inherit; color: inherit; }
   line-height: 1.55;
   color: var(--ink-2);
 }
-
-/* --------------------------------------------------------------------------
-   News teaser
-   -------------------------------------------------------------------------- */
-
-.news-list {
-  list-style: none;
-  margin: clamp(44px, 7svh, 84px) 0 0;
-  padding: 0;
-  border-top: 1px solid var(--hairline);
-}
-.news-row {
-  display: grid;
-  grid-template-columns: 130px 116px minmax(0, 1fr) 40px;
-  column-gap: var(--gutter);
-  align-items: baseline;
-  padding: clamp(18px, 2.8svh, 28px) 0;
-  border-bottom: 1px solid var(--hairline-soft);
-  text-decoration: none;
-  transition: padding-left .45s var(--ease);
-}
-.news-row:hover { padding-left: calc(12 * var(--unit)); }
-.news-date,
-.news-cat {
-  font-family: var(--mono);
-  font-size: calc(11 * var(--unit));
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-}
-.news-title {
-  font-size: clamp(17px, 1.55vw, 26px);
-  line-height: 1.28;
-  letter-spacing: -.012em;
-}
-.news-arrow {
-  justify-self: end;
-  opacity: .32;
-  transition: transform .45s var(--ease), opacity .25s ease;
-}
-.news-row:hover .news-arrow { opacity: 1; transform: translateX(5px); }
 
 /* --------------------------------------------------------------------------
    Links band
@@ -1474,8 +1426,6 @@ html[lang="zh-CN"] .pipe-meta {
 @media (max-width: 1100px) {
   .section-title { grid-column: 1 / 9; }
   .section-lead { grid-column: 1 / -1; }
-  .section-head--tight .section-title { grid-column: 1 / -1; }
-  .section-head--tight .section-lead { grid-column: 1 / -1; }
   .statement { grid-column: 1 / -1; }
   .product-copy { grid-column: 1 / 6; }
 }
@@ -1507,9 +1457,6 @@ html[lang="zh-CN"] .pipe-meta {
   .feature { border-bottom: 1px solid var(--hairline-soft); }
   .feature:last-child { border-bottom: 0; }
   .stats { grid-template-columns: 1fr; row-gap: clamp(28px, 4svh, 40px); }
-  .news-row {
-    grid-template-columns: 100px 90px minmax(0, 1fr) 24px;
-  }
 }
 
 @media (max-width: 700px) {
@@ -1519,14 +1466,6 @@ html[lang="zh-CN"] .pipe-meta {
   .pipe-meta { display: none; }
   .stage { aspect-ratio: 4 / 3; }
   .stage--video { aspect-ratio: 16 / 9; }
-  .news-row {
-    grid-template-columns: minmax(0, 1fr) 24px;
-    row-gap: 6px;
-  }
-  .news-date { grid-column: 1 / 2; }
-  .news-cat { grid-column: 1 / 2; grid-row: 2; }
-  .news-title { grid-column: 1 / 2; grid-row: 3; }
-  .news-arrow { grid-column: 2 / 3; grid-row: 3; }
   .index-row {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 4px;

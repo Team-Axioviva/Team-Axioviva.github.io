@@ -71,7 +71,7 @@
     if (!targets.length) return;
 
     Array.prototype.forEach.call(targets, function (el) {
-      var kids = el.querySelectorAll('.stat, .feature, .news-list > li');
+      var kids = el.querySelectorAll('.stat, .feature');
       Array.prototype.forEach.call(kids, function (kid, i) {
         kid.style.setProperty('--d', (i * 90) + 'ms');
       });
@@ -252,23 +252,15 @@
   }
 
   /* ---------------------------------------------------------------------
-     Gallery stage: Thurston's corrugation, looping, with a pause control.
+     Gallery stage: Thurston's corrugation, looping; clicking toggles it.
      --------------------------------------------------------------------- */
   function galleryVideo() {
     var video = document.getElementById('rtm-video');
     if (!video) return;
-    var toggle = document.querySelector('[data-video-toggle]');
-    var zh = (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0;
-    var labels = zh ? { play: '播放', pause: '暂停' } : { play: 'Play', pause: 'Pause' };
 
-    function paint(playing) {
-      if (!toggle) return;
-      toggle.textContent = playing ? labels.pause : labels.play;
-      toggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    }
     function play() {
       var attempt = video.play();
-      if (attempt && typeof attempt.catch === 'function') attempt.catch(function () { paint(false); });
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(function () {});
     }
     // Autoplay only where it is welcome: a wide viewport without reduced motion.
     var wantPlaying = !reduce && window.matchMedia('(min-width: 700px)').matches;
@@ -278,12 +270,9 @@
       if (wantPlaying) play(); else video.pause();
     }
 
-    video.addEventListener('play', function () { paint(true); });
-    video.addEventListener('pause', function () { paint(false); });
-    if (toggle) toggle.addEventListener('click', flip);
     video.addEventListener('click', flip);
 
-    if (wantPlaying) play(); else paint(false);
+    if (wantPlaying) play();
 
     // The stage sits below the fold: start when it scrolls in, stop when it
     // leaves, and never override a pause the visitor asked for.
@@ -717,31 +706,6 @@
       });
   }
 
-  function newsTeaser() {
-    var list = document.querySelector('[data-news-teaser]');
-    if (!list) return;
-    var lang = newsLang(list);
-    var base = list.getAttribute('data-base') || '';
-    fetch(base + 'news/manifest.json', { cache: 'no-cache' })
-      .then(function (response) { return response.ok ? response.json() : null; })
-      .then(function (manifest) {
-        if (!manifest) return;
-        var posts = (manifest.posts || []).filter(function (post) {
-          return newsMatch(post, lang);
-        }).sort(function (a, b) { return a.date === b.date ? 0 : (a.date < b.date ? 1 : -1); }).slice(0, 3);
-        if (!posts.length) return;
-        list.innerHTML = posts.map(function (post) {
-          return '<li><a class="news-row" href="news.html?post=' + encodeURIComponent(post.slug) + '">' +
-            '<time class="news-date" datetime="' + post.date + '">' + newsShortDate(post.date, lang) + '</time>' +
-            '<span class="news-cat">' + postLabel(post, 'categoryLabel', lang) + '</span>' +
-            '<span class="news-title">' + mdEscape(post.title) + '</span>' +
-            '<span class="news-arrow" aria-hidden="true">&rarr;</span>' +
-          '</a></li>';
-        }).join('');
-      })
-      .catch(function () { /* keep the static rows */ });
-  }
-
   /* --------------------------------------------------------------------- */
 
   function boot() {
@@ -754,7 +718,6 @@
     galleryVideo();
     rowSpotlight();
     newsroom();
-    newsTeaser();
   }
 
   if (document.readyState === 'loading') {

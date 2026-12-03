@@ -10,7 +10,7 @@ inverted to paper white.
 | File | Page |
 |---|---|
 | `index.html` | Root language router — sends the visitor to `websites/en_US/` or `websites/zh-CN/` from `navigator.language`, remembers the choice |
-| `websites/en_US/index.html` | Home — Team Axioviva, Our Mission, Real-time-manim, Manteraction, news teaser, links band |
+| `websites/en_US/index.html` | Home — Team Axioviva, Our Mission, Real-time-manim, Manteraction, links band |
 | `websites/en_US/links.html` | Links — every destination (products, code, team) |
 | `websites/en_US/news.html` | News — newsroom masthead, featured story, filterable index, in-page article reader |
 | `websites/zh-CN/` | The same three pages in Simplified Chinese (`index.html`, `links.html`, `news.html`) |
@@ -50,6 +50,10 @@ assets/
 
 - Tokens mirror the Real-time-manim page: `--unit`, `--pad`, `--gutter`,
   `--section-y`, `--display`, `--heading`, `--body`, `--lead`, `--measure`.
+- One content column per page: `--pad` (clamp 20px…150px) is the minimum side
+  margin; on top of it `--page` (1400px) caps the column and `--page-x` grows
+  the margins past it, so every page and the hero share one right edge at any
+  width (unchanged ≤1590px, margins 155px at 1710, 260px at 1920).
 - Type: Times New Roman display + UI monospace labels. No webfonts, no CDN —
   the site works offline and on restricted networks.
 - Motion: hero mask reveal, pointer-leaning dot field, live wireframe stage

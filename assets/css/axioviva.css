@@ -225,7 +225,7 @@ button { font: inherit; color: inherit; }
   min-height: calc(100svh - var(--taskbar-h));
   display: grid;
   place-items: center;
-  padding: clamp(48px, 9svh, 110px) var(--pad) clamp(110px, 16svh, 170px);
+  padding: clamp(48px, 9svh, 110px) var(--pad);
   overflow: clip;
   isolation: isolate;
 }
@@ -313,55 +313,6 @@ button { font: inherit; color: inherit; }
   justify-content: center;
   gap: calc(12 * var(--unit));
   margin-top: clamp(4px, 1svh, 10px);
-}
-
-.hero-foot {
-  position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  bottom: clamp(22px, 4svh, 40px);
-  z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-}
-.scroll-cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: var(--ink-3);
-}
-.scroll-line {
-  position: relative;
-  display: block;
-  width: 1px;
-  height: 46px;
-  background: var(--hairline);
-  overflow: hidden;
-}
-.scroll-line::after {
-  content: "";
-  position: absolute;
-  inset: -50% 0 auto 0;
-  height: 50%;
-  background: var(--ink);
-  animation: scroll-cue 2.6s var(--ease) infinite;
-}
-.scroll-label {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-}
-.hero-meta {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--ink-3);
 }
 
 /* --------------------------------------------------------------------------
@@ -1461,10 +1412,6 @@ html[lang="zh-CN"] .footer-heading { letter-spacing: .12em; }
   0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: .9; }
   50% { box-shadow: 0 0 0 5px transparent; opacity: .4; }
 }
-@keyframes scroll-cue {
-  0% { transform: translateY(0); }
-  60%, 100% { transform: translateY(300%); }
-}
 @keyframes sweep {
   to { transform: rotate(360deg); }
 }
@@ -1578,7 +1525,6 @@ html[lang="zh-CN"] .footer-heading { letter-spacing: .12em; }
   .footer-nav { grid-template-columns: 1fr 1fr; }
   .footer-bottom { flex-wrap: wrap; }
   .masthead-meta { align-items: flex-start; text-align: left; }
-  .hero-foot .hero-meta { display: none; }
 }
 
 @media (max-width: 480px) {

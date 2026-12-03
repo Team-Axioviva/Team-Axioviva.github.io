@@ -61,7 +61,7 @@
           <span class="mask"><span class="line line-team" style="--d:.16s">Team</span></span>
           <span class="mask"><span class="line line-name" style="--d:.28s">Axioviva</span></span>
         </h1>
-        <p class="hero-sub fade" style="--d:.62s">我们为数学动画搭建工具：一个把场景直接渲染到屏幕上的实时引擎，以及一层让画面可以被操作、被回应的交互系统。</p>
+        <p class="hero-sub fade" style="--d:.62s">真理之美，数学动画之美</p>
         <div class="hero-actions fade" style="--d:.74s">
           <a class="btn btn-primary" href="#real-time-manim">了解 Real-time-manim <span class="arr" aria-hidden="true">&rarr;</span></a>
           <a class="btn btn-ghost" href="#mission">我们的使命</a>
@@ -82,30 +82,30 @@
       </div>
     </div>
 
-    <!-- 我们的使命：三枚光标同时把这段文案打出来 -->
+    <!-- 组织理想：三枚光标同时把这段文案打出来 -->
     <section class="section mission" id="mission" aria-labelledby="mission-heading">
       <div class="section-head">
-        <h2 class="section-title" id="mission-heading" data-type>我们的使命</h2>
+        <h2 class="section-title" id="mission-heading" data-type>组织理想</h2>
         <div class="section-lead">
-          <p data-type>我们做工具，也做方法：让数学的表达从静态图稿，变成可以运行、可以触摸的过程。</p>
+          <p data-type>一个不让时间限制思想的梦想</p>
         </div>
       </div>
 
       <div class="mission-body">
-        <p class="statement" data-type>数学动画的价值不在最后一帧，而在观众看见推理如何发生的那一刻。我们把渲染、交互与叙事放进同一个系统，让这个过程可以被实时地演示、检查与修改。</p>
+        <p class="statement" data-type>在时间、互动以及其他方面提升数学动画的体验，是我们一直致力于实现的梦想。所以，我们开发了 real-time-manim 以及其他软件，来加速 Grant Sanderson 开发的软件库 Manim。</p>
 
         <dl class="stats" data-reveal>
           <div class="stat">
             <dt class="stat-value"><span class="stat-num">60</span><span class="stat-unit">帧 / 秒</span></dt>
-            <dd>实时渲染的帧率目标：场景在播放时被绘制，而不是先导出、再观看。</dd>
+            <dd>每一帧都是实时绘制的——拖动场景即可查看，无需等待渲染。</dd>
           </div>
           <div class="stat">
             <dt class="stat-value"><span class="stat-num">351</span><span class="stat-unit">场景</span></dt>
-            <dd>示例场景，覆盖从基础几何到三维投影的常见表达。</dd>
+            <dd>测试集中的场景，每个渲染一帧。</dd>
           </div>
           <div class="stat">
             <dt class="stat-value"><span class="stat-num">3</span><span class="stat-unit">层</span></dt>
-            <dd>创作、桥接、渲染各司其职，对外只暴露一套接口。</dd>
+            <dd>Python、C 与 Vulkan，从场景到帧，串在同一条线上。</dd>
           </div>
         </dl>
       </div>
@@ -115,14 +115,14 @@
       <div class="section-head" data-reveal>
         <h2 class="section-title" id="rtm-heading">Real-time-manim</h2>
         <div class="section-lead">
-          <p>把 Manim 的场景直接送进实时渲染管线：写下的对象与动画，在运行时即刻可见。</p>
+          <p>数学动画演示的巅峰</p>
         </div>
       </div>
 
       <div class="product-body">
         <div class="product-copy" data-reveal>
-          <p>创作者只描述想要什么——一个对象、一次变换、一段时间线；引擎负责把它们变成每一帧。</p>
-          <p>Python 负责表达，C 负责桥接，Vulkan 负责绘制。三层之间只通过一套接口通信，因此场景代码不因后端变化而改写。</p>
+          <p>real-time-manim 是一个由 Vulkan 驱动的数学动画引擎，为满足最严苛的渲染需求而生。</p>
+          <p>通过充分压榨 GPU 与 CPU 的性能，我们大幅压缩了 ManimCE 的渲染等待时间。</p>
           <div class="product-links">
             <a class="textlink" href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/real_time_manim.html">打开 Real-time-manim 站点 <span class="arr" aria-hidden="true">&rarr;</span></a>
             <a class="textlink" href="https://team-axioviva.github.io/real-time-manim_website/pages/en_US/gallary.html">前往 Gallary <span class="arr" aria-hidden="true">&rarr;</span></a>
@@ -140,16 +140,16 @@
 
       <ol class="feature-grid" data-reveal>
         <li class="feature">
-          <h3 class="feature-title">创作</h3>
-          <p>用熟悉的 Manim 语法描述场景：对象、变换、时间线。</p>
+          <h3 class="feature-title">1.9–2.8 倍</h3>
+          <p>相比 Cairo 渲染引擎，基础渲染速度约提升 1.9–2.8 倍。</p>
         </li>
         <li class="feature">
-          <h3 class="feature-title">桥接</h3>
-          <p>C 层管理句柄、缓冲区与帧调度，把 Python 的意图翻译成绘制调用。</p>
+          <h3 class="feature-title">3D 场景提速 360 倍</h3>
+          <p>同时，在重新设计三维场景的网格渲染方式之后，我们渲染复杂 3D 场景的速度相比 ManimCE 提升了近 360 倍。</p>
         </li>
         <li class="feature">
-          <h3 class="feature-title">渲染</h3>
-          <p>Vulkan 后端在运行时绘制每一帧；同一份场景也可以导出为视频。</p>
+          <h3 class="feature-title">进度条预览</h3>
+          <p>除了传统的预览视频，real-time-manim 还提供了一种崭新的预览方式：通过可拖拽的进度条，你可以直接跳到你想要的帧并立刻预览。</p>
         </li>
       </ol>
     </section>
@@ -158,14 +158,14 @@
       <div class="section-head" data-reveal>
         <h2 class="section-title" id="manteraction-heading">Manteraction</h2>
         <div class="section-lead">
-          <p>另一半问题：画面不只是播放，还能被操作。</p>
+          <p>敬请期待。</p>
         </div>
       </div>
 
       <div class="product-body product-body--text">
         <div class="product-copy" data-reveal>
-          <p>在实时渲染的基础上，对象可以直接响应指针、拖拽与参数变化，动画因此成为可探索的模型，而不是固定的录像。</p>
-          <p>这一层把交互事件接回场景图：一次拖动改变的是变量，屏幕上的结果随变量即时重算。</p>
+          <p>Manteraction 是一个具备实时 UI 交互的 Manim 交互系统。Manteraction 不需要你写代码，不需要你下载其他软件，只需要按下一个按钮，就可以直接观看渲染结果。</p>
+          <p>一个崭新的数学动画演示时代。</p>
           <a class="textlink" href="news.html">阅读笔记 <span class="arr" aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
@@ -212,7 +212,6 @@
     </nav>
     <div class="footer-bottom">
       <span>版权所有 © 2026 Team Axioviva</span>
-      <span class="footer-note">占位文案</span>
       <a class="footer-top-link" href="#main">返回顶部 &uarr;</a>
     </div>
   </footer>

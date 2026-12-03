@@ -25,8 +25,8 @@ copy is a snapshot, and the fallback if the feed is unreachable. The newsroom it
 still fetches the manifest plus one note at a time, renders it in place and keeps
 `?post=<slug>` in the URL.
 
-The English homepage now carries final copy. The links page, the newsroom and
-the zh-CN edition still carry placeholder text until their final copy lands.
+Both homepages now carry final copy. The links pages and the newsroom still
+carry placeholder text until their final copy lands.
 Section labels, product names and destinations are real.
 
 ## Structure

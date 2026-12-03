@@ -28,6 +28,11 @@
   --unit: clamp(.75px, .069444vw, 1.5px);
   --taskbar-h: calc(72 * var(--unit) + 1px);
   --pad: clamp(20px, 6vw, 150px);
+  /* One content column per page: --pad is the minimum margin, and past it the
+     column holds at --page while the margins keep growing. The hero's own cap
+     is the page width, so every page and the hero share one right edge. */
+  --page: 1400px;
+  --page-x: max(var(--pad), calc((100% - var(--page)) / 2));
   --gutter: clamp(16px, 1.5vw, 32px);
   --section-y: clamp(96px, 15svh, 220px);
   --display: min(13.2vw, 22svh);
@@ -119,7 +124,7 @@ button { font: inherit; color: inherit; }
   justify-content: space-between;
   gap: 4vw;
   height: var(--taskbar-h);
-  padding: 0 var(--pad);
+  padding: 0 var(--page-x);
   background: rgba(255, 255, 255, .74);
   -webkit-backdrop-filter: saturate(1.5) blur(14px);
   backdrop-filter: saturate(1.5) blur(14px);
@@ -193,7 +198,7 @@ button { font: inherit; color: inherit; }
 .taskbar-sub {
   display: none;
   gap: calc(22 * var(--unit));
-  padding: calc(10 * var(--unit)) var(--pad);
+  padding: calc(10 * var(--unit)) var(--page-x);
   border-bottom: 1px solid var(--hairline-soft);
   overflow-x: auto;
   scrollbar-width: none;
@@ -225,7 +230,7 @@ button { font: inherit; color: inherit; }
   min-height: calc(100svh - var(--taskbar-h));
   display: grid;
   place-items: center;
-  padding: clamp(48px, 9svh, 110px) var(--pad);
+  padding: clamp(48px, 9svh, 110px) var(--page-x);
   overflow: clip;
   isolation: isolate;
 }
@@ -251,7 +256,7 @@ button { font: inherit; color: inherit; }
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1400px;
+  max-width: var(--page);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -391,43 +396,98 @@ button { font: inherit; color: inherit; }
 .product-body--text .product-copy { grid-column: 1 / 7; }
 
 /* --------------------------------------------------------------------------
-   Ticker
+   Pipeline band
+   The three layers of Real-time-manim — Python, C, Vulkan — strung on one
+   hairline, frames travelling between the stations. Replaces the old text
+   ticker: the same vocabulary, shown as a working pipeline instead of a
+   scrolling sentence.
    -------------------------------------------------------------------------- */
 
-.ticker {
-  position: relative;
-  overflow: hidden;
+.pipeline {
   border-top: 1px solid var(--hairline-soft);
   border-bottom: 1px solid var(--hairline-soft);
-  padding: calc(15 * var(--unit)) 0;
+  padding: calc(17 * var(--unit)) var(--page-x, var(--pad));
   background: linear-gradient(180deg, rgba(245, 245, 246, .8), rgba(255, 255, 255, 0));
 }
-.ticker-track {
-  display: flex;
-  width: max-content;
-  animation: ticker 42s linear infinite;
-}
-.ticker-group {
+.pipeline-row {
   display: flex;
   align-items: center;
-  gap: calc(30 * var(--unit));
-  padding-right: calc(30 * var(--unit));
+  gap: calc(14 * var(--unit));
 }
-.ticker b {
+.pipe-node {
+  display: inline-flex;
+  align-items: center;
+  gap: .8em;
   font-family: var(--mono);
-  font-size: calc(11 * var(--unit));
-  font-weight: 400;
+  font-size: clamp(9px, calc(11 * var(--unit)), 13px);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.pipe-node::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  flex: none;
+}
+/* The line is a 9px window (hairline centred, dots clipped at the ends) so a
+   frame dot can slide its whole width without spilling into the gaps. */
+.pipe-line {
+  position: relative;
+  flex: 1 1 0;
+  height: 9px;
+  overflow: hidden;
+}
+.pipe-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  margin-top: -.5px;
+  background: var(--hairline);
+}
+.pipe-line i {
+  position: absolute;
+  inset: 0;
+  animation: pipe-run 3s linear infinite;
+}
+.pipe-line i:nth-child(2) { animation-delay: 1s; }
+.pipe-line i:nth-child(3) { animation-delay: 2s; }
+.pipe-line i::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px rgba(13, 13, 14, .06);
+}
+.pipe-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: .7em;
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: clamp(9px, calc(10 * var(--unit)), 12px);
   letter-spacing: .2em;
   text-transform: uppercase;
   color: var(--ink-3);
   white-space: nowrap;
 }
-.ticker i {
-  width: 3px;
-  height: 3px;
+.pipe-meta i {
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--ink-4);
-  flex: none;
+  background: var(--ink);
+  animation: pipe-pulse 2.6s var(--ease) infinite;
 }
 
 /* --------------------------------------------------------------------------
@@ -436,7 +496,7 @@ button { font: inherit; color: inherit; }
 
 .section {
   position: relative;
-  padding: var(--section-y) var(--pad);
+  padding: var(--section-y) var(--page-x);
   border-top: 1px solid var(--hairline-soft);
 }
 
@@ -447,22 +507,6 @@ button { font: inherit; color: inherit; }
   row-gap: clamp(16px, 2.6svh, 30px);
   align-items: end;
 }
-
-.eyebrow {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-family: var(--mono);
-  font-size: calc(11 * var(--unit));
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.eyebrow-num {
-  color: var(--ink);
-  margin-right: 1.1em;
-  font-variant-numeric: tabular-nums;
-}
-.eyebrow--light { color: rgba(243, 243, 244, .5); }
 
 .section-title {
   grid-column: 1 / 8;
@@ -592,84 +636,45 @@ button { font: inherit; color: inherit; }
   background: #000;
   cursor: pointer;
 }
-.stage-hud .hud-toggle {
-  margin-left: auto;
-  padding: calc(4 * var(--unit)) calc(10 * var(--unit));
-  border: 1px solid rgba(255, 255, 255, .28);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, .25);
-  color: #fff;
-  font-family: var(--mono);
-  font-size: calc(9 * var(--unit));
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background .2s ease, border-color .2s ease;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-.stage-hud .hud-toggle:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .5); }
-.stage-hud .hud-toggle[aria-pressed="true"] { color: rgba(255, 255, 255, .55); }
-.stage-hud {
-  position: absolute;
-  top: calc(16 * var(--unit));
-  left: calc(18 * var(--unit));
-  right: calc(18 * var(--unit));
-  display: flex;
-  align-items: center;
-  gap: calc(10 * var(--unit));
-  font-family: var(--mono);
-  font-size: calc(10 * var(--unit));
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: rgba(243, 243, 244, .62);
-}
-.hud-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #fff;
-}
-.hud-live i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: hud-pulse 2.4s var(--ease) infinite;
-}
-.hud-sep { width: 1px; height: 11px; background: var(--night-hair); }
-
-.stage-caption {
-  position: absolute;
-  left: calc(18 * var(--unit));
-  right: calc(18 * var(--unit));
-  bottom: calc(14 * var(--unit));
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0;
-  font-family: var(--mono);
-  font-size: calc(10 * var(--unit));
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: rgba(243, 243, 244, .46);
-}
-.stage-kicker { color: rgba(243, 243, 244, .8); }
-
 
 .feature-grid {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gutter);
   margin: clamp(52px, 9svh, 106px) 0 0;
   padding: 0;
   border-top: 1px solid var(--hairline);
 }
 .feature {
-  padding: clamp(24px, 3.4svh, 40px) var(--gutter) clamp(18px, 2.6svh, 28px) 0;
-  border-right: 1px solid var(--hairline-soft);
+  padding: clamp(24px, 3.4svh, 40px) 0 clamp(18px, 2.6svh, 28px);
 }
-.feature:last-child { border-right: 0; padding-right: 0; }
+/* The three columns are 4/4/4 spans of the page's 12-column grid (same
+   geometry as `.stats`); the hairline sits centred in the gutter so the
+   whitespace matches on both sides of the rule. */
+@media (min-width: 861px) {
+  .feature + .feature { position: relative; }
+  .feature + .feature::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--gutter) / -2 - .5px);
+    width: 1px;
+    background: var(--hairline-soft);
+    pointer-events: none;
+  }
+}
+/* Index / title / description are shared rows across the three columns, so
+   the descriptions hold one baseline even when one title wraps. */
+@supports (grid-template-rows: subgrid) {
+  .feature-grid { grid-template-rows: repeat(3, auto); }
+  .feature {
+    grid-row: span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+}
 .feature-index {
   font-family: var(--mono);
   font-size: calc(10 * var(--unit));
@@ -742,7 +747,7 @@ button { font: inherit; color: inherit; }
   overflow: clip;
   background: var(--night);
   color: var(--night-ink);
-  padding: clamp(80px, 14svh, 180px) var(--pad);
+  padding: clamp(80px, 14svh, 180px) var(--page-x);
   border-top: 1px solid var(--hairline-soft);
 }
 .links-band-inner { position: relative; z-index: 1; max-width: 940px; }
@@ -776,7 +781,7 @@ button { font: inherit; color: inherit; }
    -------------------------------------------------------------------------- */
 
 .footer {
-  padding: clamp(48px, 7svh, 84px) var(--pad) calc(30 * var(--unit));
+  padding: clamp(48px, 7svh, 84px) var(--page-x) calc(30 * var(--unit));
   border-top: 1px solid var(--hairline-soft);
 }
 .footer-top {
@@ -841,7 +846,7 @@ button { font: inherit; color: inherit; }
 
 .page-links .masthead,
 .page-news .masthead {
-  padding: calc(var(--taskbar-h) + clamp(52px, 9svh, 120px)) var(--pad) clamp(28px, 4svh, 56px);
+  padding: calc(var(--taskbar-h) + clamp(52px, 9svh, 120px)) var(--page-x) clamp(28px, 4svh, 56px);
 }
 .masthead-top {
   display: flex;
@@ -878,7 +883,7 @@ button { font: inherit; color: inherit; }
   color: var(--ink-2);
 }
 
-.dir-group { padding: clamp(34px, 5svh, 56px) var(--pad) 0; }
+.dir-group { padding: clamp(34px, 5svh, 56px) var(--page-x) 0; }
 .dir-head {
   display: flex;
   align-items: baseline;
@@ -964,7 +969,7 @@ button { font: inherit; color: inherit; }
 .link-row:hover .row-arrow { opacity: 1; transform: translate(4px, -4px); }
 
 .dir-note {
-  padding: clamp(28px, 4svh, 40px) var(--pad) 0;
+  padding: clamp(28px, 4svh, 40px) var(--page-x) 0;
   font-family: var(--mono);
   font-size: calc(10 * var(--unit));
   letter-spacing: .14em;
@@ -997,7 +1002,7 @@ button { font: inherit; color: inherit; }
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gutter);
   row-gap: clamp(28px, 4svh, 44px);
-  padding: clamp(36px, 6svh, 68px) var(--pad);
+  padding: clamp(36px, 6svh, 68px) var(--page-x);
   border-bottom: 1px solid var(--hairline);
   align-items: center;
 }
@@ -1072,7 +1077,7 @@ button { font: inherit; color: inherit; }
   color: var(--ink-3);
 }
 
-.news-index { padding: clamp(56px, 9svh, 110px) var(--pad) var(--section-y); }
+.news-index { padding: clamp(56px, 9svh, 110px) var(--page-x) var(--section-y); }
 .index-head {
   display: flex;
   align-items: flex-end;
@@ -1237,8 +1242,7 @@ a.featured { text-decoration: none; color: inherit; }
 
 /* Reader: one column of prose, set from the Markdown file. */
 .news-article {
-  padding: calc(var(--taskbar-h) + clamp(40px, 7svh, 80px)) var(--pad) var(--section-y);
-  max-width: 1180px;
+  padding: calc(var(--taskbar-h) + clamp(40px, 7svh, 80px)) var(--page-x) var(--section-y);
 }
 .backlink { margin-bottom: clamp(28px, 4svh, 44px); }
 .article-head {
@@ -1386,11 +1390,17 @@ html[lang="zh-CN"] .masthead-lead,
 html[lang="zh-CN"] .article-body { line-height: 1.85; }
 html[lang="zh-CN"] .article-body h2 { line-height: 1.3; }
 html[lang="zh-CN"] .article-body h3 { line-height: 1.35; }
-html[lang="zh-CN"] .eyebrow,
 html[lang="zh-CN"] .kicker,
 html[lang="zh-CN"] .byline,
 html[lang="zh-CN"] .index-cat,
 html[lang="zh-CN"] .footer-heading { letter-spacing: .12em; }
+
+/* The pipeline's labels are Latin technical terms; keep them monospaced even
+   though the zh edition swaps --mono for a CJK face. */
+html[lang="zh-CN"] .pipe-node,
+html[lang="zh-CN"] .pipe-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
 
 /* --------------------------------------------------------------------------
    Motion
@@ -1404,13 +1414,13 @@ html[lang="zh-CN"] .footer-heading { letter-spacing: .12em; }
   from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
-@keyframes ticker {
+@keyframes pipe-run {
   from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  to { transform: translateX(100%); }
 }
-@keyframes hud-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: .9; }
-  50% { box-shadow: 0 0 0 5px transparent; opacity: .4; }
+@keyframes pipe-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 13, 14, .3); opacity: 1; }
+  50% { box-shadow: 0 0 0 4px rgba(13, 13, 14, 0); opacity: .5; }
 }
 @keyframes sweep {
   to { transform: rotate(360deg); }
@@ -1452,6 +1462,9 @@ html[lang="zh-CN"] .footer-heading { letter-spacing: .12em; }
     transform: none;
     filter: none;
   }
+  /* No frame dots: the finished animation leaves them parked on the wires,
+     so the band falls back to the static diagram. */
+  .pipe-line i { display: none; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1491,11 +1504,7 @@ html[lang="zh-CN"] .footer-heading { letter-spacing: .12em; }
     max-width: 44em;
   }
   .feature-grid { grid-template-columns: 1fr; }
-  .feature {
-    border-right: 0;
-    border-bottom: 1px solid var(--hairline-soft);
-    padding-right: 0;
-  }
+  .feature { border-bottom: 1px solid var(--hairline-soft); }
   .feature:last-child { border-bottom: 0; }
   .stats { grid-template-columns: 1fr; row-gap: clamp(28px, 4svh, 40px); }
   .news-row {
@@ -1505,9 +1514,11 @@ html[lang="zh-CN"] .footer-heading { letter-spacing: .12em; }
 
 @media (max-width: 700px) {
   .taskbar-cta { display: none; }
+  /* The band keeps its three stations; the fps chip yields its width to the
+     wires so the frame dots still have room to travel on a phone. */
+  .pipe-meta { display: none; }
   .stage { aspect-ratio: 4 / 3; }
   .stage--video { aspect-ratio: 16 / 9; }
-  .stage-caption { flex-direction: column; gap: 4px; }
   .news-row {
     grid-template-columns: minmax(0, 1fr) 24px;
     row-gap: 6px;

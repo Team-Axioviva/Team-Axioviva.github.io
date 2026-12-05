@@ -1565,4 +1565,9 @@ html[lang="zh-CN"] .pipe-meta {
   .hero-actions { flex-direction: column; align-items: stretch; width: min(100%, 320px); }
   .hero-actions .btn { justify-content: center; }
   .stat-num { font-size: 56px; }
+  /* The compact menu carries five destinations; tighten its type and gaps so
+     "Links" stays visible at rest on a 360-390 px phone instead of sitting in
+     the scroll tail. */
+  .taskbar-sub { gap: calc(14 * var(--unit)); }
+  .taskbar-sub a { font-size: 9.25px; letter-spacing: .13em; }
 }

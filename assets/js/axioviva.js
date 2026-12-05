@@ -97,8 +97,9 @@
      Mission type-out: three cursors write the section at once.
      Each stream lays its copy out as single characters (the line breaks are
      fixed from the first frame, so nothing reflows while it types), reveals
-     them one at a time under a blinking caret, and puts the plain text back
-     when every stream has finished.
+     them one at a time under a blinking caret, and — when it finishes — lets
+     its own caret drop out and its copy fall back to plain text, on its own
+     clock, so the three cursors disappear one at a time.
      --------------------------------------------------------------------- */
   function typing() {
     var targets = document.querySelectorAll('[data-type]');
@@ -108,6 +109,15 @@
        before that stream starts typing once it is on screen. */
     var RATE = [64, 15, 12.5];
     var LAG = [0, 60, 130];
+    /* How long each caret rests at its end position before it fades. The
+       streams finish at different moments and the rests differ too, so the
+       three cursors leave one by one instead of blinking out together. */
+    var REST = [660, 560, 480];
+    /* …and never two at once: a caret's fade is pushed back until at least
+       this long after the previous caret's fade, however close the two
+       streams happened to finish. */
+    var FADE_GAP = 560;
+    var nextFade = 0;
 
     var streams = [];
     Array.prototype.forEach.call(targets, function (el, index) {
@@ -120,6 +130,7 @@
         i: 0,
         rate: RATE[index % RATE.length],
         lag: LAG[index % LAG.length],
+        rest: REST[index % REST.length],
         started: false,
         done: false
       });
@@ -131,8 +142,6 @@
       });
       return;
     }
-
-    var finished = 0;
 
     /* Line boxes of the untouched copy, as characters per line. Balance can
        distribute a paragraph a character differently once every glyph is its
@@ -201,7 +210,7 @@
 
     function arm(s) {
       s.text = s.raw.replace(/\s+/g, ' ').trim();
-      if (!s.text) { s.done = true; finished += 1; return false; }
+      if (!s.text) { s.done = true; return false; }
       if (s.text !== s.raw) s.el.textContent = s.text;
       var skeleton = plainLines(s.el);
       var covered = 0;
@@ -234,27 +243,27 @@
       s.chars.length = 0;
     }
 
-    function finish() {
-      /* Every caret rests at its end position, then they fade together and
-         the copy goes back to plain text. */
-      setTimeout(function () {
-        Array.prototype.forEach.call(streams, function (s) {
-          if (s.caret) s.caret.classList.add('is-out');
-        });
-        setTimeout(function () {
-          Array.prototype.forEach.call(streams, function (s) {
-            if (s.caret) restore(s);
-          });
+    /* Each caret leaves on its own clock: a rest at the stream's end
+       position, the .36 s fade, then that stream's copy goes back to plain
+       text. Fades are spaced FADE_GAP apart so two cursors never go out
+       together. */
+    function retire(s) {
+      var now = performance.now();
+      var at = Math.max(now + s.rest + Math.random() * 90, nextFade + FADE_GAP);
+      nextFade = at;
+      s.timer = setTimeout(function () {
+        if (!s.caret) return;
+        s.caret.classList.add('is-out');
+        s.timer = setTimeout(function () {
+          if (s.caret) restore(s);
         }, 420);
-      }, 620);
+      }, at - now);
     }
 
     function streamDone(s) {
       s.done = true;
-      finished += 1;
-      if (finished === streams.length) finish();
+      retire(s);
     }
-
     function typeNext(s) {
       if (s.i >= s.chars.length) { streamDone(s); return; }
       var ch = s.text.charAt(s.i);
@@ -643,19 +652,15 @@
   var NEWS_TEXT = {
     en: {
       all: 'All',
-      count: function (shown, total) { return shown + ' of ' + total + ' entries'; },
       empty: 'No stories yet.',
       missing: 'This story could not be loaded.',
-      loading: 'Loading story…',
-      featured: 'Featured'
+      loading: 'Loading story…'
     },
     zh: {
       all: '全部',
-      count: function (shown, total) { return shown + ' / ' + total + ' 篇报道'; },
       empty: '暂无报道。',
       missing: '正文加载失败。',
-      loading: '正在加载…',
-      featured: '精选'
+      loading: '正在加载…'
     }
   };
 
@@ -702,7 +707,6 @@
     var featuredSlot = host.querySelector('[data-featured]');
     var listEl = host.querySelector('[data-news-list]');
     var filtersEl = host.querySelector('[data-filters]');
-    var countEl = host.querySelector('[data-count]');
     var emptyEl = host.querySelector('[data-news-empty]');
     var articleBody = host.querySelector('[data-article-body]');
     var articleTitle = host.querySelector('[data-article-title]');
@@ -754,14 +758,13 @@
       featuredSlot.innerHTML =
         '<a class="featured" href="?post=' + encodeURIComponent(featured.slug) + '" data-post="' + featured.slug + '">' +
           '<div class="featured-art" aria-hidden="true">' +
-            '<span class="featured-tag">' + text.featured + ' · ' + featuredLabel + '</span>' +
             '<img src="' + base + 'assets/images/axioviva-mark-white.png" alt="">' +
           '</div>' +
           '<div class="featured-copy">' +
             '<p class="kicker">' + featuredLabel + ' · ' + newsDate(featured.date, lang) + '</p>' +
             '<h2 class="featured-title">' + mdEscape(featured.title) + '</h2>' +
             '<p class="featured-excerpt">' + mdEscape(featured.excerpt) + '</p>' +
-            '<p class="byline">' + mdEscape(featuredAuthor) + ' · ' + postLabel(featured, 'reading', lang) + '</p>' +
+            '<p class="byline">' + mdEscape(featuredAuthor) + '</p>' +
           '</div>' +
         '</a>';
       featuredSlot.querySelector('a').addEventListener('click', function (event) {
@@ -773,11 +776,9 @@
 
     function renderList() {
       if (!listEl) return;
-      var shown = 0;
       var html = '';
       posts.forEach(function (post) {
         var match = filter === 'all' || post.category === filter;
-        if (match) shown++;
         html += '<li class="index-row" data-cat="' + post.category + '" data-post="' + post.slug + '"' +
           (match ? '' : ' hidden') + '>' +
           '<time class="index-date" datetime="' + post.date + '">' + newsShortDate(post.date, lang) + '</time>' +
@@ -789,7 +790,6 @@
         '</li>';
       });
       listEl.innerHTML = html;
-      if (countEl) countEl.textContent = text.count(shown, posts.length);
       if (emptyEl) emptyEl.hidden = posts.length > 0;
 
       Array.prototype.forEach.call(listEl.querySelectorAll('.index-row'), function (row) {
@@ -819,7 +819,7 @@
       document.body.classList.add('is-reading');
       if (articleKicker) articleKicker.textContent = postLabel(post, 'categoryLabel', lang) + ' · ' + newsDate(post.date, lang);
       if (articleTitle) articleTitle.textContent = post.title;
-      if (articleMeta) articleMeta.textContent = (post.author || 'Team Axioviva') + ' · ' + postLabel(post, 'reading', lang);
+      if (articleMeta) articleMeta.textContent = post.author || 'Team Axioviva';
       var sourceEl = host.querySelector('[data-article-source]');
       var sourceLink = host.querySelector('[data-article-link]');
       if (sourceEl && sourceLink) {

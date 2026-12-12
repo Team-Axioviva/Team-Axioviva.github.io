@@ -85,6 +85,16 @@ assets/
   all three finish) — news filters. `prefers-reduced-motion` shows the final
   state (no type-out, no frame dots).
 - Every page is a classic `defer` script; no build step.
+- Cross-links: the nav's `Real-time-manim` entry (desktop `.taskbar-nav` and
+  compact `.taskbar-sub`, all six pages) opens the locale-matched product page —
+  `real-time-manim_website/pages/en_US/real_time_manim.html` from the English
+  edition, `.../pages/zh_CN/real_time_manim.html` from the Chinese one — while the
+  homepage hero CTA and the section's own link keep the in-page anchor. The zh
+  edition's product links (home section, links row, three footers) point at the
+  zh product page; Gallary stays on en_US because no zh gallary exists. The
+  product page links back here: its Axioviva mark (hero social pill + sticky
+  banner) opens the locale's homepage, and its Manteraction entry opens
+  `#manteraction` on this site.
 
 ## Media
 

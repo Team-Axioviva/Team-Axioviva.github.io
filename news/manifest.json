@@ -1,8 +1,44 @@
 {
   "source": "https://github.com/Team-Axioviva/real-time-manim/discussions/categories/announcements.atom",
-  "updated": "2026-12-01T08:53:13Z",
+  "sources": [
+    "https://github.com/Team-Axioviva/real-time-manim/discussions/categories/announcements.atom",
+    "https://github.com/Team-Axioviva/real-time-manim/discussions/categories/show-and-tell.atom"
+  ],
+  "updated": "2026-12-12T14:09:39Z",
   "generated": true,
+  "categories": [
+    {
+      "id": "announcements",
+      "label": "Announcements",
+      "labelZh": "公告",
+      "url": "https://github.com/Team-Axioviva/real-time-manim/discussions/categories/announcements",
+      "count": 2
+    },
+    {
+      "id": "show-and-tell",
+      "label": "Show and tell",
+      "labelZh": "展示与分享",
+      "url": "https://github.com/Team-Axioviva/real-time-manim/discussions/categories/show-and-tell",
+      "count": 1
+    }
+  ],
   "posts": [
+    {
+      "slug": "discussion-151",
+      "lang": "all",
+      "date": "2026-12-11",
+      "category": "show-and-tell",
+      "categoryLabel": "Show and tell",
+      "categoryLabelZh": "展示与分享",
+      "reading": "1 min read",
+      "readingZh": "约 1 分钟",
+      "author": "BEGINWITHF",
+      "title": "RTM reached 2,000 downloads in total on Pypi",
+      "excerpt": "RTM reached 2,000 downloads in total on Pypi",
+      "file": "discussions/discussion-151.md",
+      "url": "https://github.com/Team-Axioviva/real-time-manim/discussions/151",
+      "featured": true
+    },
     {
       "slug": "discussion-9",
       "lang": "all",
@@ -17,7 +53,7 @@
       "excerpt": "When RTM was trying to migrate projects into the organization, a lot of PRs couldn't be viewed from the PR tab anymore due to operational errors.",
       "file": "discussions/discussion-9.md",
       "url": "https://github.com/Team-Axioviva/real-time-manim/discussions/9",
-      "featured": true
+      "featured": false
     },
     {
       "slug": "discussion-8",

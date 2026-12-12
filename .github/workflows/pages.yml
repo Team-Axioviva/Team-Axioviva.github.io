@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Auto-fresh the newsroom without a push: the build re-reads both GitHub
+    # Discussions feeds and redeploys, so new posts land within ~3 hours.
+    # (Scheduled runs only fire while the repository stays active.)
+    - cron: '17 */3 * * *'
 
 permissions:
   contents: read
@@ -26,7 +31,7 @@ jobs:
           cp index.html _site/
           cp -r websites assets news _site/
           touch _site/.nojekyll
-      - name: Refresh announcements from GitHub Discussions
+      - name: Refresh news from GitHub Discussions
         run: python3 tools/news_from_discussions.py --out _site/news
       - uses: actions/configure-pages@v5
         with:

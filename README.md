@@ -10,20 +10,36 @@ inverted to paper white.
 | File | Page |
 |---|---|
 | `index.html` | Root language router — sends the visitor to `websites/en_US/` or `websites/zh-CN/` from `navigator.language`, remembers the choice |
-| `websites/en_US/index.html` | Home — Team Axioviva, Our Mission, Real-time-manim, Manteraction, links band |
+| `websites/en_US/index.html` | Home — Team Axioviva, Our Mission, Real-time-manim, Manteraction, News band, links band |
 | `websites/en_US/links.html` | Links — every destination (products, code, team) |
-| `websites/en_US/news.html` | News — newsroom masthead, featured story, filterable index, in-page article reader |
+| `websites/en_US/news.html` | News — newsroom masthead, featured story, the announcements index and the show-and-tell index, in-page article reader |
 | `websites/zh-CN/` | The same three pages in Simplified Chinese (`index.html`, `links.html`, `news.html`) |
 
-News comes from **GitHub Discussions**. The Announcements category of
-`Team-Axioviva/real-time-manim` is the source of truth: `tools/news_from_discussions.py`
-reads that category's public Atom feed (full post HTML, no token and no API key),
-converts each entry to Markdown and writes `news/manifest.json` + `news/discussions/<slug>.md`.
-The Pages workflow runs it on every deploy, so posting an announcement is the whole
-publishing step — the site catches up on the next push (or a manual run). The committed
-copy is a snapshot, and the fallback if the feed is unreachable. The newsroom itself
-still fetches the manifest plus one note at a time, renders it in place and keeps
-`?post=<slug>` in the URL.
+News comes from **GitHub Discussions**. Two categories of
+`Team-Axioviva/real-time-manim` are the source of truth — **Announcements** and
+**Show and tell** — and `tools/news_from_discussions.py` reads both categories'
+public Atom feeds (full post HTML, no token and no API key), converts each entry
+to Markdown and writes `news/manifest.json` + `news/discussions/<slug>.md`. Each
+post carries its category, so the newsroom renders the two parts as separate
+indexes and the RTM product page can draw the category distribution from the same
+manifest. The Pages workflow runs it on every deploy, so posting in either
+category is the whole publishing step — the site catches up on the next push (or
+a manual run). The workflow also runs on a three-hour schedule
+(`17 */3 * * *`), rebuilding and redeploying from both feeds, so new posts land
+without a push; the newsroom and the home band then re-fetch the manifest every
+ten minutes and whenever the tab returns, so a page left open picks up new posts
+too. The home page carries a compact version of the same two-part
+news: a category-distribution strip plus the latest three posts per category
+(`homeNews()` in `axioviva.js`), with the head and All-news link static so the
+band still points at the newsroom without JS. The committed copy is a snapshot,
+and the fallback if a feed is
+unreachable: if either feed cannot be read the staged snapshot is left untouched
+and the build still publishes. Discussion attachments arrive as short-lived
+signed URLs (five-minute tokens), so the script downloads them into
+`news/media/` during the snapshot and rewrites the Markdown to the local copy;
+an attachment that cannot be mirrored degrades to a link to its discussion
+instead of a broken image. The newsroom itself still fetches the manifest
+plus one note at a time, renders it in place and keeps `?post=<slug>` in the URL.
 
 Both homepages now carry final copy. The links pages and the newsroom still
 carry placeholder text until their final copy lands.
@@ -36,8 +52,9 @@ index.html              Language router (root)
 websites/en_US/         English edition: index.html, links.html, news.html
 websites/zh-CN/         Simplified Chinese edition: index.html, links.html, news.html
 news/
-  manifest.json         Announcement list (generated from the Discussions feed)
-  discussions/*.md      One Markdown file per announcement (generated snapshot)
+  manifest.json         News list — announcements + show-and-tell (generated)
+  discussions/*.md      One Markdown file per discussion (generated snapshot)
+  media/*               Images mirrored out of the feed at snapshot time (generated)
 tools/
   news_from_discussions.py   Feed -> snapshot; the same call runs in CI
 assets/

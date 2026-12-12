@@ -175,6 +175,44 @@
       </div>
     </section>
 
+    <!-- 04 / News — the two GitHub Discussions categories, mirrored by the
+         org news manifest (announcements + show and tell). -->
+    <section class="section home-news" id="news" aria-labelledby="home-news-heading" data-home-news data-base="../../">
+      <div class="section-head" data-reveal>
+        <h2 class="section-title" id="home-news-heading">News</h2>
+        <div class="section-lead">
+          <p>Announcements and show-and-tell, mirrored from GitHub Discussions.</p>
+          <p class="home-news-more"><a class="textlink" href="news.html">All news <span class="arr" aria-hidden="true">&rarr;</span></a></p>
+        </div>
+      </div>
+
+      <div class="home-news-body" data-home-news-body data-reveal hidden>
+        <div class="home-news-dist" data-home-news-dist hidden>
+          <p class="home-news-dist-label">Category distribution</p>
+          <div class="home-news-dist-bar" data-home-news-dist-bar role="img"></div>
+          <p class="home-news-dist-legend" data-home-news-dist-legend></p>
+        </div>
+        <div class="home-news-groups">
+          <section class="home-news-group" data-home-news-group="announcements" aria-labelledby="home-news-announcements">
+            <div class="home-news-group-head">
+              <h3 class="home-news-group-title" id="home-news-announcements"><i class="home-news-dot home-news-fill-0" aria-hidden="true"></i>Announcements <span class="home-news-count" data-home-news-count></span></h3>
+              <a class="home-news-source" href="https://github.com/Team-Axioviva/real-time-manim/discussions/categories/announcements" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
+            </div>
+            <ul class="index-list home-news-list" data-home-news-list="announcements"></ul>
+            <p class="home-news-empty" data-home-news-empty hidden>No posts yet.</p>
+          </section>
+          <section class="home-news-group" data-home-news-group="show-and-tell" aria-labelledby="home-news-show-and-tell">
+            <div class="home-news-group-head">
+              <h3 class="home-news-group-title" id="home-news-show-and-tell"><i class="home-news-dot home-news-fill-1" aria-hidden="true"></i>Show and tell <span class="home-news-count" data-home-news-count></span></h3>
+              <a class="home-news-source" href="https://github.com/Team-Axioviva/real-time-manim/discussions/categories/show-and-tell" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
+            </div>
+            <ul class="index-list home-news-list" data-home-news-list="show-and-tell"></ul>
+            <p class="home-news-empty" data-home-news-empty hidden>No posts yet.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
     <!-- The way out: every destination in one place. -->
     <section class="links-band" aria-labelledby="links-heading">
       <div class="links-band-inner" data-reveal>

@@ -651,13 +651,11 @@
      --------------------------------------------------------------------- */
   var NEWS_TEXT = {
     en: {
-      all: 'All',
       empty: 'No stories yet.',
       missing: 'This story could not be loaded.',
       loading: 'Loading story…'
     },
     zh: {
-      all: '全部',
       empty: '暂无报道。',
       missing: '正文加载失败。',
       loading: '正在加载…'
@@ -695,6 +693,21 @@
     return post[key] || '';
   }
 
+  // Auto-fresh: re-read the manifest on a ten-minute timer and when the tab
+  // comes back, so a page left open picks up new posts without a reload.
+  function newsAutoRefresh(load) {
+    var last = Date.now();
+    function tick() {
+      if (document.visibilityState !== 'visible') return;
+      last = Date.now();
+      load();
+    }
+    setInterval(tick, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && Date.now() - last > 60 * 1000) tick();
+    });
+  }
+
   function newsroom() {
     var host = document.querySelector('[data-newsroom]');
     if (!host) return;
@@ -705,8 +718,15 @@
     var indexView = host.querySelector('[data-news-index]');
     var articleView = host.querySelector('[data-article-view]');
     var featuredSlot = host.querySelector('[data-featured]');
-    var listEl = host.querySelector('[data-news-list]');
-    var filtersEl = host.querySelector('[data-filters]');
+    var groups = [];
+    Array.prototype.forEach.call(host.querySelectorAll('[data-news-section]'), function (section) {
+      groups.push({
+        el: section,
+        category: section.getAttribute('data-news-section'),
+        list: section.querySelector('[data-news-list]'),
+        count: section.querySelector('[data-news-count]')
+      });
+    });
     var emptyEl = host.querySelector('[data-news-empty]');
     var articleBody = host.querySelector('[data-article-body]');
     var articleTitle = host.querySelector('[data-article-title]');
@@ -714,37 +734,11 @@
     var articleMeta = host.querySelector('[data-article-meta]');
     var cache = {};
     var posts = [];
-    var filter = 'all';
     var current = null;
 
     function bySlug(slug) {
       for (var i = 0; i < posts.length; i++) if (posts[i].slug === slug) return posts[i];
       return null;
-    }
-
-    function renderFilters() {
-      if (!filtersEl) return;
-      var seen = {};
-      var cats = [];
-      posts.forEach(function (post) {
-        if (seen[post.category]) return;
-        seen[post.category] = true;
-        cats.push({ id: post.category, label: postLabel(post, 'categoryLabel', lang) });
-      });
-      var html = '<button class="chip" type="button" data-filter="all" aria-pressed="true">' + text.all + '</button>';
-      cats.forEach(function (cat) {
-        html += '<button class="chip" type="button" data-filter="' + cat.id + '" aria-pressed="false">' + cat.label + '</button>';
-      });
-      filtersEl.innerHTML = html;
-      Array.prototype.forEach.call(filtersEl.querySelectorAll('[data-filter]'), function (button) {
-        button.addEventListener('click', function () {
-          filter = button.getAttribute('data-filter');
-          Array.prototype.forEach.call(filtersEl.querySelectorAll('[data-filter]'), function (other) {
-            other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
-          });
-          renderList();
-        });
-      });
     }
 
     function renderFeatured() {
@@ -774,31 +768,40 @@
       });
     }
 
-    function renderList() {
-      if (!listEl) return;
+    function rowsFor(items) {
       var html = '';
-      posts.forEach(function (post) {
-        var match = filter === 'all' || post.category === filter;
-        html += '<li class="index-row" data-cat="' + post.category + '" data-post="' + post.slug + '"' +
-          (match ? '' : ' hidden') + '>' +
+      items.forEach(function (post) {
+        html += '<li class="index-row" data-post="' + post.slug + '">' +
           '<time class="index-date" datetime="' + post.date + '">' + newsShortDate(post.date, lang) + '</time>' +
-          '<span class="index-cat">' + postLabel(post, 'categoryLabel', lang) + '</span>' +
           '<div class="index-body">' +
             '<h3 class="index-headline"><a href="?post=' + encodeURIComponent(post.slug) + '">' + mdEscape(post.title) + '</a></h3>' +
             '<p class="index-excerpt">' + mdEscape(post.excerpt) + '</p>' +
           '</div>' +
         '</li>';
       });
-      listEl.innerHTML = html;
-      if (emptyEl) emptyEl.hidden = posts.length > 0;
+      return html;
+    }
 
-      Array.prototype.forEach.call(listEl.querySelectorAll('.index-row'), function (row) {
-        row.addEventListener('click', function (event) {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
-          event.preventDefault();
-          openPost(row.getAttribute('data-post'), true);
+    // One list per GitHub category. A group with no post yet hides itself, so
+    // the page shows only the parts that actually have stories.
+    function renderList() {
+      var any = false;
+      groups.forEach(function (group) {
+        var items = posts.filter(function (post) { return post.category === group.category; });
+        if (group.count) group.count.textContent = items.length;
+        if (group.el) group.el.hidden = items.length === 0;
+        if (!group.list) return;
+        group.list.innerHTML = rowsFor(items);
+        if (items.length) any = true;
+        Array.prototype.forEach.call(group.list.querySelectorAll('.index-row'), function (row) {
+          row.addEventListener('click', function (event) {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+            event.preventDefault();
+            openPost(row.getAttribute('data-post'), true);
+          });
         });
       });
+      if (emptyEl) emptyEl.hidden = any;
     }
 
     function showIndex() {
@@ -882,27 +885,137 @@
       if (slug) openPost(slug, false); else closePost(false);
     });
 
-    fetch(base + 'news/manifest.json', { cache: 'no-cache' })
-      .then(function (response) {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      })
-      .then(function (manifest) {
-        posts = (manifest.posts || []).filter(function (post) {
-          return newsMatch(post, lang);
-        }).sort(function (a, b) { return a.date === b.date ? 0 : (a.date < b.date ? 1 : -1); });
-        renderFeatured();
-        renderFilters();
-        renderList();
-        var requested = new URLSearchParams(location.search).get('post');
-        if (requested) openPost(requested, false);
-      })
-      .catch(function () {
-        if (emptyEl) {
-          emptyEl.hidden = false;
-          emptyEl.textContent = text.empty;
-        }
+    var firstLoad = true;
+
+    function load() {
+      fetch(base + 'news/manifest.json?t=' + Math.round(Date.now() / 60000), { cache: 'no-cache' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (manifest) {
+          posts = (manifest.posts || []).filter(function (post) {
+            return newsMatch(post, lang);
+          }).sort(function (a, b) { return a.date === b.date ? 0 : (a.date < b.date ? 1 : -1); });
+          renderFeatured();
+          renderList();
+          if (firstLoad) {
+            var requested = new URLSearchParams(location.search).get('post');
+            if (requested) openPost(requested, false);
+            firstLoad = false;
+          }
+        })
+        .catch(function () {
+          if (!firstLoad || posts.length) return; // keep whatever is on screen
+          if (emptyEl) {
+            emptyEl.hidden = false;
+            emptyEl.textContent = text.empty;
+          }
+        });
+    }
+
+    load();
+    newsAutoRefresh(load);
+  }
+
+  /* ---------------------------------------------------------------------
+     Home news band: the same manifest as the newsroom, split into the two
+     GitHub Discussions categories with the distribution above them. The
+     section head and the All-news link are static; the body stays hidden
+     until the manifest answers.
+     --------------------------------------------------------------------- */
+  function homeNews() {
+    var host = document.querySelector('[data-home-news]');
+    if (!host) return;
+
+    var lang = (document.documentElement.lang || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+    var base = host.getAttribute('data-base') || '../../';
+    var body = host.querySelector('[data-home-news-body]');
+    var dist = host.querySelector('[data-home-news-dist]');
+    var bar = host.querySelector('[data-home-news-dist-bar]');
+    var legend = host.querySelector('[data-home-news-dist-legend]');
+    var KNOWN = ['announcements', 'show-and-tell'];
+    var LIMIT = 3;
+    var groups = [];
+
+    Array.prototype.forEach.call(host.querySelectorAll('[data-home-news-group]'), function (section) {
+      groups.push({
+        id: section.getAttribute('data-home-news-group'),
+        list: section.querySelector('[data-home-news-list]'),
+        count: section.querySelector('[data-home-news-count]'),
+        empty: section.querySelector('[data-home-news-empty]')
       });
+    });
+
+    function labelOf(post) {
+      if (lang === 'zh' && post.categoryLabelZh) return post.categoryLabelZh;
+      return post.categoryLabel || post.category;
+    }
+
+    function rowFor(post) {
+      return '<li class="index-row home-news-row">' +
+        '<time class="index-date" datetime="' + post.date + '">' + newsShortDate(post.date, lang) + '</time>' +
+        '<div class="index-body"><h4 class="index-headline"><a href="news.html?post=' + encodeURIComponent(post.slug) + '">' + mdEscape(post.title) + '</a></h4></div>' +
+      '</li>';
+    }
+
+    var rendered = false;
+
+    function load() {
+      fetch(base + 'news/manifest.json?t=' + Math.round(Date.now() / 60000), { cache: 'no-cache' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (manifest) {
+          var posts = (manifest.posts || []).filter(function (post) { return newsMatch(post, lang); })
+            .sort(function (a, b) { return a.date === b.date ? 0 : (a.date < b.date ? 1 : -1); });
+          if (!posts.length) throw new Error('empty manifest');
+
+          var counts = {};
+          var labels = {};
+          posts.forEach(function (post) {
+            var id = post.category || 'other';
+            counts[id] = (counts[id] || 0) + 1;
+            labels[id] = labelOf(post);
+          });
+          var ids = Object.keys(counts);
+          var ordered = KNOWN.filter(function (id) { return counts[id]; })
+            .concat(ids.filter(function (id) { return KNOWN.indexOf(id) < 0; }));
+
+          if (dist && bar && legend) {
+            var total = posts.length;
+            bar.innerHTML = '';
+            legend.innerHTML = '';
+            bar.setAttribute('aria-label', ordered.map(function (id) {
+              return labels[id] + ' ' + counts[id];
+            }).join(', '));
+            ordered.forEach(function (id, index) {
+              var tone = index % 2;
+              bar.innerHTML += '<span class="home-news-dist-seg home-news-fill-' + tone + '" style="width:' +
+                (counts[id] / total * 100) + '%" title="' + mdEscape(labels[id]) + ' · ' + counts[id] + '"></span>';
+              legend.innerHTML += '<span class="home-news-dist-key"><i class="home-news-fill-' + tone + '"></i>' +
+                mdEscape(labels[id]) + ' <b>' + counts[id] + '</b></span>';
+            });
+            dist.hidden = false;
+          }
+
+          groups.forEach(function (group) {
+            var items = posts.filter(function (post) { return post.category === group.id; });
+            if (group.count) group.count.textContent = items.length;
+            if (group.list) group.list.innerHTML = items.slice(0, LIMIT).map(rowFor).join('');
+            if (group.empty) group.empty.hidden = items.length > 0;
+          });
+          if (body) body.hidden = false;
+          rendered = true;
+        })
+        .catch(function () {
+          if (!rendered && body) body.hidden = true;
+        });
+    }
+
+    load();
+    newsAutoRefresh(load);
   }
 
   /* --------------------------------------------------------------------- */
@@ -918,6 +1031,7 @@
     galleryVideo();
     rowSpotlight();
     newsroom();
+    homeNews();
   }
 
   if (document.readyState === 'loading') {

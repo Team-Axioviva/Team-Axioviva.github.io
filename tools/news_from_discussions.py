@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Snapshot GitHub Discussions (Announcements) into the site's news format.
+"""Snapshot GitHub Discussions (Announcements + Show and tell) into the site's
+news format.
 
 The Axioviva newsroom does not own its content any more: the source of truth is
-the Announcements category of the real-time-manim repository. GitHub serves that
-category as a public Atom feed whose entries carry the full post HTML, so this
-script needs no token, no API and no build service:
+the Announcements category and the Show and tell category of the real-time-manim
+repository. GitHub serves each category as a public Atom feed whose entries carry
+the full post HTML, so this script needs no token, no API and no build service:
 
     python3 tools/news_from_discussions.py --out news
 
-It writes one Markdown file per announcement plus ``manifest.json`` in the shape
-``assets/js/axioviva.js`` expects. The same call runs in the Pages workflow with
-``--out _site/news``, so every deploy refreshes the newsroom from GitHub; if the
-fetch fails the previously staged snapshot is left untouched and the build still
-publishes.
+It reads every feed, tags each entry with its category, writes one Markdown file
+per discussion plus ``manifest.json`` in the shape ``assets/js/axioviva.js``
+expects. Attachments in the posts are signed, short-lived GitHub URLs, so they are
+downloaded into ``media/`` and the Markdown points at the local copies. The same
+call runs in the Pages workflow with ``--out _site/news``, so every deploy
+refreshes the newsroom from GitHub; if any feed cannot be read the previously
+staged snapshot is left untouched and the build still publishes.
 
 No third-party packages: urllib + html.parser only.
 """
@@ -31,14 +34,27 @@ import urllib.request
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
-DEFAULT_URL = (
-    "https://github.com/Team-Axioviva/real-time-manim/"
-    "discussions/categories/announcements.atom"
-)
+DISCUSSIONS = "https://github.com/Team-Axioviva/real-time-manim/discussions"
+DEFAULT_URL = f"{DISCUSSIONS}/categories/announcements.atom"
 USER_AGENT = "axioviva-site-news/1.0 (+https://team-axioviva.github.io/)"
-CATEGORY = "announcements"
-LABEL_EN = "Announcements"
-LABEL_ZH = "公告"
+
+# Both news parts: the GitHub category, its two labels and its feed. The
+# manifest carries the same list so the RTM product page can draw the category
+# distribution from one file.
+FEEDS = (
+    {
+        "id": "announcements",
+        "label": "Announcements",
+        "labelZh": "公告",
+        "url": f"{DISCUSSIONS}/categories/announcements.atom",
+    },
+    {
+        "id": "show-and-tell",
+        "label": "Show and tell",
+        "labelZh": "展示与分享",
+        "url": f"{DISCUSSIONS}/categories/show-and-tell.atom",
+    },
+)
 
 
 # --------------------------------------------------------------------------- #
@@ -296,25 +312,77 @@ def excerpt_of(text: str, limit: int = 190) -> str:
     return cut + "…"
 
 
-def build_snapshot(entries, limit: int):
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}
+
+
+def mirror_images(markdown: str, slug: str, discussion_url: str, media: dict) -> str:
+    """GitHub serves discussion attachments as short-lived signed URLs
+    (private-user-images, 5-minute tokens), so a snapshot that keeps the feed
+    URL breaks within minutes. Download each attachment into ``media/`` at
+    snapshot time and point the Markdown at the mirrored copy; on any failure
+    degrade that image to a link to the discussion instead of a broken one."""
+    count = 0
+
+    def replace(match):
+        nonlocal count
+        alt = (match.group(1) or "image").strip()
+        src = match.group(2)
+        if "private-user-images.githubusercontent.com" not in src:
+            return match.group(0)
+        count += 1
+        ext = os.path.splitext(src.split("?", 1)[0])[1].lower()
+        if ext not in IMAGE_TYPES:
+            return f"_[{alt} — view it in the discussion]({discussion_url})_"
+        name = f"{slug}-{count}{ext}"
+        try:
+            payload = fetch(src, timeout=30)
+        except Exception:  # noqa: BLE001 - fall back to the discussion link
+            return f"_[{alt} — view it in the discussion]({discussion_url})_"
+        if len(payload) > MAX_IMAGE_BYTES:
+            return f"_[{alt} — view it in the discussion]({discussion_url})_"
+        media[f"media/{name}"] = payload
+        return f"![{alt}](../../news/media/{name})"
+
+    return re.sub(r"!\[([^\]]*)\]\((https?://[^)\s]+)\)", replace, markdown)
+
+
+def entry_stamp(entry) -> str:
+    return entry["published"] or entry["updated"] or ""
+
+
+def entry_number(entry) -> int:
+    try:
+        return int(entry["number"])
+    except (TypeError, ValueError):
+        return 0
+
+
+def build_snapshot(entries, limit: int, mirror: bool = True):
     posts = []
     files = {}
-    ordered = sorted(entries, key=lambda e: e["published"] or e["updated"], reverse=True)[:limit]
+    ordered = sorted(entries, key=lambda e: (entry_stamp(e), entry_number(e)),
+                     reverse=True)[:limit]
     for index, entry in enumerate(ordered):
+        if entry["number"]:
+            slug = f"discussion-{entry['number']}"
+        else:
+            title_slug = re.sub(r"[^a-z0-9]+", "-", entry["title"].lower()).strip("-")[:60]
+            slug = f"{entry['category']}-{title_slug}"
         markdown = html_to_markdown(entry["html"])
+        if mirror:
+            markdown = mirror_images(markdown, slug, entry["url"], files)
         body = markdown or "_No description in the announcement._"
         plain = plain_text(entry["html"])
         reading_en, reading_zh = reading_time(plain)
-        slug = f"discussion-{entry['number']}" if entry["number"] else re.sub(
-            r"[^a-z0-9]+", "-", entry["title"].lower()).strip("-")[:60]
         files[f"discussions/{slug}.md"] = f"# {entry['title']}\n\n{body}\n"
         posts.append({
             "slug": slug,
             "lang": "all",
             "date": iso_date(entry["published"]),
-            "category": CATEGORY,
-            "categoryLabel": LABEL_EN,
-            "categoryLabelZh": LABEL_ZH,
+            "category": entry["category"],
+            "categoryLabel": entry["categoryLabel"],
+            "categoryLabelZh": entry["categoryLabelZh"],
             "reading": reading_en,
             "readingZh": reading_zh,
             "author": entry["author"],
@@ -324,10 +392,25 @@ def build_snapshot(entries, limit: int):
             "url": entry["url"],
             "featured": index == 0,
         })
+    counts = {}
+    for post in posts:
+        counts[post["category"]] = counts.get(post["category"], 0) + 1
+    categories = [
+        {
+            "id": feed["id"],
+            "label": feed["label"],
+            "labelZh": feed["labelZh"],
+            "url": feed["url"].removesuffix(".atom"),
+            "count": counts.get(feed["id"], 0),
+        }
+        for feed in FEEDS
+    ]
     manifest = {
         "source": DEFAULT_URL,
+        "sources": [feed["url"] for feed in FEEDS],
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generated": True,
+        "categories": categories,
         "posts": posts,
     }
     return manifest, files
@@ -336,19 +419,28 @@ def build_snapshot(entries, limit: int):
 def write_snapshot(out_dir: str, manifest, files) -> None:
     os.makedirs(out_dir, exist_ok=True)
     discussions_dir = os.path.join(out_dir, "discussions")
+    media_dir = os.path.join(out_dir, "media")
     os.makedirs(discussions_dir, exist_ok=True)
+    os.makedirs(media_dir, exist_ok=True)
 
     expected = set()
     for name, content in files.items():
         path = os.path.join(out_dir, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(content)
+        if isinstance(content, bytes):
+            with open(path, "wb") as handle:
+                handle.write(content)
+        else:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(content)
         expected.add(os.path.basename(name))
 
     for name in os.listdir(discussions_dir):
         if name.endswith(".md") and name not in expected:
             os.remove(os.path.join(discussions_dir, name))
+    for name in os.listdir(media_dir):
+        if name not in expected:
+            os.remove(os.path.join(media_dir, name))
 
     with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2, ensure_ascii=False)
@@ -358,31 +450,39 @@ def write_snapshot(out_dir: str, manifest, files) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default="news", help="folder to write manifest.json + discussions/ into")
-    parser.add_argument("--url", default=DEFAULT_URL, help="announcements Atom feed")
-    parser.add_argument("--limit", type=int, default=30, help="maximum announcements to keep")
+    parser.add_argument("--limit", type=int, default=30, help="maximum discussions to keep")
     parser.add_argument("--check", action="store_true", help="fetch and report, write nothing")
     args = parser.parse_args()
 
+    collected = []
     try:
-        payload = fetch(args.url)
-        entries = parse_feed(payload)
+        for feed in FEEDS:
+            payload = fetch(feed["url"])
+            for entry in parse_feed(payload):
+                entry["category"] = feed["id"]
+                entry["categoryLabel"] = feed["label"]
+                entry["categoryLabelZh"] = feed["labelZh"]
+                collected.append(entry)
     except Exception as error:  # noqa: BLE001 - the build must survive a feed outage
-        print(f"warning: could not read {args.url}: {error}", file=sys.stderr)
+        print(f"warning: could not read the discussions feeds: {error}", file=sys.stderr)
         print("warning: keeping the staged snapshot", file=sys.stderr)
         return 0
 
-    if not entries:
-        print("warning: the announcements feed is empty; keeping the staged snapshot", file=sys.stderr)
+    if not collected:
+        print("warning: the discussions feeds are empty; keeping the staged snapshot",
+              file=sys.stderr)
         return 0
 
-    manifest, files = build_snapshot(entries, args.limit)
-    titles = "\n".join(f"  - {p['date']}  {p['title']}" for p in manifest["posts"])
+    manifest, files = build_snapshot(collected, args.limit, mirror=not args.check)
+    categories = "\n".join(f"  {cat['label']}: {cat['count']}" for cat in manifest["categories"])
+    titles = "\n".join(f"  - {p['date']}  [{p['categoryLabel']}] {p['title']}"
+                       for p in manifest["posts"])
     if args.check:
-        print(f"{len(manifest['posts'])} announcement(s):\n{titles}")
+        print(f"{len(manifest['posts'])} discussion(s):\n{categories}\n{titles}")
         return 0
 
     write_snapshot(args.out, manifest, files)
-    print(f"{len(manifest['posts'])} announcement(s) -> {args.out}\n{titles}")
+    print(f"{len(manifest['posts'])} discussion(s) -> {args.out}\n{categories}\n{titles}")
     return 0
 
 

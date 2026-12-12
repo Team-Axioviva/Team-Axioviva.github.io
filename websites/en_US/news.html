@@ -59,7 +59,7 @@
           <h1>News</h1>
         </div>
       </div>
-      <p class="masthead-lead">News and recordings from the team, including announcements, updates, and research findings.</p>
+      <p class="masthead-lead">Announcements and show-and-tell from the team, mirrored from GitHub Discussions.</p>
     </header>
 
     <div class="newsroom" data-newsroom data-lang="en" data-base="../../"
@@ -67,20 +67,33 @@
       <div data-news-index>
         <div class="featured-slot" data-featured></div>
 
-        <section class="news-index" aria-labelledby="index-heading" data-reveal>
-          <div class="index-head">
-            <h2 class="index-title" id="index-heading">All stories</h2>
-            <div class="filters" data-filters role="group" aria-label="Filter stories"></div>
-          </div>
-          <ul class="index-list" data-news-list></ul>
-          <p class="news-empty" data-news-empty hidden>No stories yet.</p>
+        <div class="news-index" data-reveal>
+          <section class="news-group" aria-labelledby="announcements-heading"
+                   data-news-section="announcements">
+            <div class="index-head">
+              <h2 class="index-title" id="announcements-heading">Announcements <span class="index-count" data-news-count></span></h2>
+              <a class="index-source" href="https://github.com/Team-Axioviva/real-time-manim/discussions/categories/announcements" target="_blank" rel="noopener">GitHub Discussions <span aria-hidden="true">&nearr;</span></a>
+            </div>
+            <ul class="index-list" data-news-list="announcements"></ul>
+          </section>
+
+          <section class="news-group" aria-labelledby="show-and-tell-heading"
+                   data-news-section="show-and-tell">
+            <div class="index-head">
+              <h2 class="index-title" id="show-and-tell-heading">Show and tell <span class="index-count" data-news-count></span></h2>
+              <a class="index-source" href="https://github.com/Team-Axioviva/real-time-manim/discussions/categories/show-and-tell" target="_blank" rel="noopener">GitHub Discussions <span aria-hidden="true">&nearr;</span></a>
+            </div>
+            <ul class="index-list" data-news-list="show-and-tell"></ul>
+          </section>
+
           <noscript>
-            <p class="news-empty">Announcements are mirrored from GitHub Discussions — read them there: <a href="https://github.com/Team-Axioviva/real-time-manim/discussions/9">discussion 9</a>, <a href="https://github.com/Team-Axioviva/real-time-manim/discussions/8">discussion 8</a>.</p>
+            <p class="news-empty">Announcements and show-and-tell are mirrored from GitHub Discussions — read them there: <a href="https://github.com/Team-Axioviva/real-time-manim/discussions/categories/announcements">Announcements</a>, <a href="https://github.com/Team-Axioviva/real-time-manim/discussions/categories/show-and-tell">Show and tell</a>.</p>
           </noscript>
+          <p class="news-empty" data-news-empty hidden>No stories yet.</p>
           <div class="index-foot">
             <a class="textlink" href="links.html">Press &amp; links <span class="arr" aria-hidden="true">&rarr;</span></a>
           </div>
-        </section>
+        </div>
       </div>
 
       <article class="news-article" data-article-view hidden>

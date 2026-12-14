@@ -13,7 +13,8 @@ inverted to paper white.
 | `websites/en_US/index.html` | Home — Team Axioviva, Our Mission, Real-time-manim, Manteraction, News band, links band |
 | `websites/en_US/links.html` | Links — every destination (products, code, team) |
 | `websites/en_US/news.html` | News — newsroom masthead, featured story, the announcements index and the show-and-tell index, in-page article reader |
-| `websites/zh-CN/` | The same three pages in Simplified Chinese (`index.html`, `links.html`, `news.html`) |
+| `websites/en_US/contact.html` | Contact — the team's shared email, and the GitHub channels (discussions, issues, organization) |
+| `websites/zh-CN/` | The same four pages in Simplified Chinese (`index.html`, `links.html`, `news.html`, `contact.html`) |
 
 News comes from **GitHub Discussions**. Two categories of
 `Team-Axioviva/real-time-manim` are the source of truth — **Announcements** and
@@ -49,8 +50,8 @@ Section labels, product names and destinations are real.
 
 ```text
 index.html              Language router (root)
-websites/en_US/         English edition: index.html, links.html, news.html
-websites/zh-CN/         Simplified Chinese edition: index.html, links.html, news.html
+websites/en_US/         English edition: index.html, links.html, news.html, contact.html
+websites/zh-CN/         Simplified Chinese edition: the same four pages
 news/
   manifest.json         News list — announcements + show-and-tell (generated)
   discussions/*.md      One Markdown file per discussion (generated snapshot)

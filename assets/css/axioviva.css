@@ -855,16 +855,18 @@ button { font: inherit; color: inherit; }
    ========================================================================== */
 
 .page-links .masthead,
-.page-news .masthead {
+.page-news .masthead,
+.page-contact .masthead {
   padding: calc(var(--taskbar-h) + clamp(52px, 9svh, 120px)) var(--page-x) clamp(28px, 4svh, 56px);
 }
 /* The news masthead sits directly under the nav — no empty band above the rule. */
 .page-news .masthead {
   padding-top: clamp(16px, 2.4svh, 26px);
 }
-/* Same for links: the big "Links" title starts right under the nav — no
+/* Same for links and contact: the big title starts right under the nav — no
    padding at all, so only the type's own leading separates it from the bar. */
-.page-links .masthead {
+.page-links .masthead,
+.page-contact .masthead {
   padding-top: 0;
 }
 .masthead-top {
@@ -994,6 +996,46 @@ button { font: inherit; color: inherit; }
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--ink-3);
+}
+
+/* ==========================================================================
+   Contact page
+   ========================================================================== */
+
+/* The address is the page's one display line: set in the serif ladder, marked
+   with a hairline underline that inks over on hover, and allowed to break
+   inside the address rather than overflow a phone. */
+.contact-address {
+  padding: clamp(44px, 7svh, 88px) var(--page-x) 0;
+}
+.contact-label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: calc(10 * var(--unit));
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.contact-address-link {
+  display: inline-block;
+  margin-top: calc(12 * var(--unit));
+  font-size: clamp(30px, 6.2vw, 104px);
+  line-height: 1.04;
+  letter-spacing: -.04em;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: clamp(1px, .16vw, 2px) solid var(--ink-4);
+  overflow-wrap: anywhere;
+  transition: border-color .35s ease;
+}
+.contact-address-link:hover,
+.contact-address-link:focus-visible { border-color: var(--ink); }
+.contact-address-note {
+  margin: clamp(18px, 2.6svh, 28px) 0 0;
+  max-width: 42ch;
+  font-size: var(--body);
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
 /* ==========================================================================

@@ -92,7 +92,8 @@ assets/
   edition, `.../pages/zh_CN/real_time_manim.html` from the Chinese one — while the
   homepage hero CTA and the section's own link keep the in-page anchor. The zh
   edition's product links (home section, links row, three footers) point at the
-  zh product page; Gallary stays on en_US because no zh gallary exists. The
+  zh product page. The Gallary page is offline (404): its links are gone from
+  both editions and Team-Axioviva/RTM-Gallery is the gallery of record. The
   product page links back here: its Axioviva mark (hero social pill + sticky
   banner) opens the locale's homepage, and its Manteraction entry opens
   `#manteraction` on this site.

@@ -14,7 +14,8 @@ inverted to paper white.
 | `websites/en_US/links.html` | Links — every destination (products, code, team) |
 | `websites/en_US/news.html` | News — newsroom masthead, featured story, the announcements index and the show-and-tell index, in-page article reader |
 | `websites/en_US/contact.html` | Contact — the team's shared email, and the GitHub channels (discussions, issues, organization) |
-| `websites/zh-CN/` | The same four pages in Simplified Chinese (`index.html`, `links.html`, `news.html`, `contact.html`) |
+| `websites/en_US/people.html` | People — the two core members and what each built, then the acknowledgements list (thanks "for …") |
+| `websites/zh-CN/` | The same five pages in Simplified Chinese (`index.html`, `links.html`, `news.html`, `contact.html`, `people.html`) |
 
 News comes from **GitHub Discussions**. Two categories of
 `Team-Axioviva/real-time-manim` are the source of truth — **Announcements** and
@@ -50,8 +51,8 @@ Section labels, product names and destinations are real.
 
 ```text
 index.html              Language router (root)
-websites/en_US/         English edition: index.html, links.html, news.html, contact.html
-websites/zh-CN/         Simplified Chinese edition: the same four pages
+websites/en_US/         English edition: index.html, links.html, news.html, contact.html, people.html
+websites/zh-CN/         Simplified Chinese edition: the same five pages
 news/
   manifest.json         News list — announcements + show-and-tell (generated)
   discussions/*.md      One Markdown file per discussion (generated snapshot)
@@ -85,9 +86,10 @@ assets/
   nothing reflows, one blinking caret per stream, plain text restored when
   all three finish) — news filters. `prefers-reduced-motion` shows the final
   state (no type-out, no frame dots).
+- People: `people.html` in both editions — masthead (`People` / `核心人员`), then a `dir-group` Core members (`02`) whose `.people-grid` lays the two `.person` cards two-up above 900 px (gutter-centred hairline like `.feature`) and one-up below, then a `dir-group` Acknowledgements (`05`) of `.thanks-row` lines that read "name — for …" in English (the zh page carries the original Chinese wording). Both lists are `[data-reveal]` groups whose `.person` / `.thanks-row` children land one at a time on the reveal script's `--d` stagger (i × 140 ms).
 - Every page is a classic `defer` script; no build step.
 - Cross-links: the nav's `Real-time-manim` entry (desktop `.taskbar-nav` and
-  compact `.taskbar-sub`, all six pages) opens the locale-matched product page —
+  compact `.taskbar-sub`, every page) opens the locale-matched product page —
   `real-time-manim_website/pages/en_US/real_time_manim.html` from the English
   edition, `.../pages/zh_CN/real_time_manim.html` from the Chinese one — while the
   homepage hero CTA and the section's own link keep the in-page anchor. The zh
@@ -118,7 +120,7 @@ python3 -m http.server 8137
 
 ## Deploy
 
-Pushing to `main` runs `.github/workflows/pages.yml`, which stages the three
-pages plus `assets/` and deploys to GitHub Pages. Pages must be enabled for the
+Pushing to `main` runs `.github/workflows/pages.yml`, which stages `index.html`,
+`websites/`, `assets/` and `news/` and deploys to GitHub Pages. Pages must be enabled for the
 repository; on a **private** repository GitHub Pages requires a paid plan, so
 the repository is expected to be public.

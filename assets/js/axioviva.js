@@ -71,7 +71,7 @@
     if (!targets.length) return;
 
     Array.prototype.forEach.call(targets, function (el) {
-      var kids = el.querySelectorAll('.stat, .feature');
+      var kids = el.querySelectorAll('.stat, .feature, .person, .thanks-row');
       Array.prototype.forEach.call(kids, function (kid, i) {
         kid.style.setProperty('--d', (i * 140) + 'ms');
       });
